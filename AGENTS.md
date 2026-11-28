@@ -100,7 +100,7 @@ uv run --no-sync obs web --config configs/django-vertical-slice.yaml \
 - В пределах каждого roadmap одновременно не более одного `in_progress`.
 - Начинать milestone можно только после `done` всех `depends_on`.
 - При начале установить `in_progress`, при использовании TodoList зеркалировать milestone там.
-- `next_milestone` должен указывать на следующий незавершённый milestone.
+- `next_milestone` должен указывать на следующий незавершённый milestone; если все milestones завершены, используется `null`.
 - Не отмечать `done` за каркас, пустые handlers, imports или документацию без работающего поведения.
 - Для `done` обязательны непустой `evidence` и выполненный Definition of Done из соответствующего плана.
 - `evidence` содержит исходные файлы/тесты/документы, существующие в чистом checkout.

@@ -58,7 +58,7 @@ make progress
 - не более одного `in_progress`;
 - существование и завершённость `depends_on`;
 - отсутствие dependency cycles;
-- существующий и незавершённый `next_milestone`;
+- существующий и незавершённый `next_milestone`, либо `null`, только если все milestones завершены;
 - обязательные evidence-файлы для каждого `done`;
 - отсутствие evidence paths за пределами project root;
 - наличие generated `runtime_evidence` локально без требования включать их в чистый checkout;

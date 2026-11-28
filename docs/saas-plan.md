@@ -6,7 +6,7 @@
 
 План использует существующие FastAPI, SQLAlchemy, SQLite, NetworkX, Docker и test harness, но не требует завершения исследовательских milestones. Он не заменяет `roadmap.yaml`, не закрывает `public_jobs` и не подтверждает production readiness. Учебный сервис работает локально с двумя test tokens и synthetic data, без произвольных repository URLs и публичного доступа.
 
-Текущее состояние: первые пять milestones завершены, включая реальный Docker acceptance (`docs/saas-acceptance-results.md`, overall PASS). Активен `saas_delivery`: README, evidence и repository URL `https://github.com/rfeskov/security-analyzer` готовы; выполняется публикация и проверка remote commit. Машинные статусы находятся в `roadmap-saas.yaml`.
+Текущее состояние: все шесть milestones завершены. Design, implementation, Docker acceptance и submission documents опубликованы в `https://github.com/rfeskov/security-analyzer`; remote `master` проверен через `git ls-remote`. Машинные статусы находятся в `roadmap-saas.yaml`, где `next_milestone: null` обозначает полное завершение учебного трека.
 
 ## Предлагаемый сервис
 

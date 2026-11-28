@@ -53,7 +53,7 @@
 - Conditional atomic usage update и analysis insert выполняются в одной транзакции; boundary, invalid input, rollback и concurrent limits проверены.
 - `Dockerfile.saas` и `compose.saas.yaml` собирают/запускают приложение под UID 999 с read-only rootfs и writable data volume.
 - Реальный HTTP container acceptance завершён с overall PASS: normal A/B, isolation с неизменной записью B, A limit 2 и B success при count 3. Evidence: `docs/saas-acceptance-results.md`, `artifacts/saas/`.
-- Design и инструкции: `docs/saas-design.md`, `docs/saas-plan.md`, `README.md`. Это локальный Practical Works 5–6 prototype, не production `public_jobs`. Репозиторий для сдачи: `https://github.com/rfeskov/security-analyzer`.
+- Design и инструкции: `docs/saas-design.md`, `docs/saas-plan.md`, `README.md`. Это локальный Practical Works 5–6 prototype, не production `public_jobs`. Все шесть SaaS milestones завершены; source и evidence опубликованы в `https://github.com/rfeskov/security-analyzer`.
 
 ### Метрики и отчёты
 
@@ -155,7 +155,7 @@
 
 ```text
 make lint: Ruff, format check и mypy — успешно
-make test: 110 offline tests — успешно
+make test: 112 offline tests — успешно
 make e2e: 4 tests — успешно
 Coverage: 89%
 Wheel: собран, CLI и Alembic migrations включены

@@ -39,7 +39,7 @@ def load_document(path: Path) -> dict[str, Any]:
     return document
 
 
-def parse_document(document: dict[str, Any]) -> tuple[list[Milestone], str]:
+def parse_document(document: dict[str, Any]) -> tuple[list[Milestone], str | None]:
     if document.get("version") != 1:
         raise RoadmapError("Only roadmap version 1 is supported")
     raw_milestones = document.get("milestones")
@@ -77,17 +77,20 @@ def parse_document(document: dict[str, Any]) -> tuple[list[Milestone], str]:
             )
         )
     next_milestone = document.get("next_milestone")
-    if not isinstance(next_milestone, str) or not next_milestone:
-        raise RoadmapError("next_milestone must be a non-empty string")
+    if next_milestone is not None and (not isinstance(next_milestone, str) or not next_milestone):
+        raise RoadmapError("next_milestone must be a non-empty string or null")
     return milestones, next_milestone
 
 
 def validate_roadmap(document: dict[str, Any], root: Path) -> list[Milestone]:
     milestones, next_milestone = parse_document(document)
     by_id = {milestone.id: milestone for milestone in milestones}
-    if next_milestone not in by_id:
+    if next_milestone is None:
+        if any(milestone.status != "done" for milestone in milestones):
+            raise RoadmapError("next_milestone can be null only when all milestones are done")
+    elif next_milestone not in by_id:
         raise RoadmapError(f"Unknown next_milestone: {next_milestone}")
-    if by_id[next_milestone].status == "done":
+    elif by_id[next_milestone].status == "done":
         raise RoadmapError("next_milestone must not be done")
     active = [milestone.id for milestone in milestones if milestone.status == "in_progress"]
     if len(active) > 1:
@@ -126,7 +129,11 @@ def render_report(document: dict[str, Any], milestones: list[Milestone], root: P
     next_id = document["next_milestone"]
     lines = [
         f"Progress: {done}/{len(milestones)} milestones done ({percent}%)",
-        f"Next: {next_id} — {by_id[next_id].title}",
+        (
+            "Next: none — all milestones complete"
+            if next_id is None
+            else f"Next: {next_id} — {by_id[next_id].title}"
+        ),
         "",
     ]
     markers = {"done": "[x]", "in_progress": "[>]", "pending": "[ ]"}

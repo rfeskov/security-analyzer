@@ -1,6 +1,6 @@
 version: 1
 project: opensource-security-observatory-saas-pw5-6
-next_milestone: saas_delivery
+next_milestone: null
 
 milestones:
   - id: saas_design
@@ -65,7 +65,7 @@ milestones:
 
   - id: saas_delivery
     title: README, design changes и GitHub submission
-    status: in_progress
+    status: done
     depends_on: [saas_docker_acceptance]
     evidence:
       - README.md

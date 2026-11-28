@@ -76,6 +76,26 @@ def test_runtime_evidence_does_not_fail_clean_checkout(tmp_path):
     assert "runtime evidence 0/1" in render_report(data, milestones, tmp_path)
 
 
+def test_completed_roadmap_allows_null_next(tmp_path):
+    (tmp_path / "artifact.txt").write_text("ok")
+    data = document()
+    data["next_milestone"] = None
+    data["milestones"][1]["status"] = "done"
+    data["milestones"][1]["evidence"] = ["artifact.txt"]
+    milestones = validate_roadmap(data, tmp_path)
+    report = render_report(data, milestones, tmp_path)
+    assert "2/2 milestones done (100%)" in report
+    assert "Next: none — all milestones complete" in report
+
+
+def test_null_next_requires_all_milestones_done(tmp_path):
+    (tmp_path / "artifact.txt").write_text("ok")
+    data = document()
+    data["next_milestone"] = None
+    with pytest.raises(RoadmapError, match="only when all milestones are done"):
+        validate_roadmap(data, tmp_path)
+
+
 def test_dependency_cycle_is_rejected(tmp_path):
     data = document()
     data["milestones"][0]["depends_on"] = ["next"]
