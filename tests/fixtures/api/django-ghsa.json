@@ -1,0 +1,36 @@
+{
+  "ghsa_id": "GHSA-wvqv-fj8w-qmhm",
+  "cve_id": "CVE-2026-15307",
+  "url": "https://api.github.com/advisories/GHSA-wvqv-fj8w-qmhm",
+  "html_url": "https://github.com/advisories/GHSA-wvqv-fj8w-qmhm",
+  "summary": "Django GeoDjango spatial lookups allow file writes and outbound requests through GDAL raster parsing",
+  "type": "reviewed",
+  "severity": "high",
+  "source_code_location": "https://github.com/django/django",
+  "identifiers": [
+    {"value": "GHSA-wvqv-fj8w-qmhm", "type": "GHSA"},
+    {"value": "CVE-2026-15307", "type": "CVE"}
+  ],
+  "references": [],
+  "published_at": "2026-08-04T18:31:27Z",
+  "updated_at": "2026-09-30T23:25:48Z",
+  "github_reviewed_at": "2026-09-30T23:25:46Z",
+  "nvd_published_at": "2026-08-04T17:16:46Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+    {
+      "package": {"ecosystem": "pip", "name": "Django"},
+      "vulnerable_version_range": "< 5.2.17",
+      "first_patched_version": "5.2.17",
+      "vulnerable_functions": []
+    },
+    {
+      "package": {"ecosystem": "pip", "name": "Django"},
+      "vulnerable_version_range": ">= 6.0a1, < 6.0.8",
+      "first_patched_version": "6.0.8",
+      "vulnerable_functions": []
+    }
+  ],
+  "cvss": {"vector_string": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", "score": 8.8},
+  "cvss_severities": null
+}

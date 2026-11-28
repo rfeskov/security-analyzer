@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
+
+# Generated project data
+data/*
+!data/README.md
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Generated reports and notebooks
+*.html
+!src/observatory/web/templates/**/*.html
+.ipynb_checkpoints/

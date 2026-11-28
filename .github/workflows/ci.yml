@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  UV_NO_EDITABLE: "1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9
+        with:
+          version: 0.11.28
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: make setup
+
+      - name: Install Playwright Chromium
+        run: uv run --no-sync playwright install --with-deps chromium
+
+      - name: Lint and type-check
+        run: make lint
+
+      - name: Run offline tests
+        run: make test
+
+      - name: Check roadmap progress
+        run: make progress
+
+      - name: Check installed CLI
+        run: uv run --no-sync obs --help
+
+      - name: Build release artifacts and scan dependencies
+        run: make release
+
+      - name: Build and smoke-test production container
+        run: |
+          IMAGE="opensource-security-observatory:${GITHUB_SHA}"
+          VERSION="$(uv run --no-sync python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          docker build \
+            --build-arg VERSION="${VERSION}" \
+            --build-arg VCS_REF="${GITHUB_SHA}" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --tag "${IMAGE}" .
+          docker run --rm "${IMAGE}" --help
+          docker run --rm --entrypoint /opt/venv/bin/python "${IMAGE}" -c 'import os; from pathlib import Path; import observatory.web as web; assert os.getuid() != 0; root = Path(web.__file__).parent; assert (root / "templates/overview.html").is_file(); assert (root / "static/app.css").is_file()'
+          docker image inspect "${IMAGE}" > dist/container-image-inspect.json
+          docker save "${IMAGE}" -o dist/observatory-container.tar
+
+      - name: Scan production container
+        run: |
+          docker run --rm \
+            --volume "${PWD}/dist:/work" \
+            aquasec/trivy:0.58.2@sha256:665030f4d33a82c1e8d9d5e0453365842236723c1ee5cc3becca698268e66a56 \
+            image --input /work/observatory-container.tar \
+            --format json \
+            --output /work/container-scan-full.json \
+            --severity HIGH,CRITICAL
+          docker run --rm \
+            --volume "${PWD}/dist:/work" \
+            aquasec/trivy:0.58.2@sha256:665030f4d33a82c1e8d9d5e0453365842236723c1ee5cc3becca698268e66a56 \
+            image --input /work/observatory-container.tar \
+            --ignore-unfixed \
+            --format json \
+            --output /work/container-scan.json \
+            --exit-code 1 \
+            --severity HIGH,CRITICAL
+          rm dist/observatory-container.tar
+
+      - name: Refresh release manifest
+        run: uv run --no-sync python scripts/release_manifest.py
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: observatory-release-${{ github.sha }}
+          path: dist/*
+          retention-days: 14
+

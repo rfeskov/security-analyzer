@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">Dataset и качество</p><h1>Snapshot</h1><p class="lead"><code>{{ snapshot.run_id }}</code></p></div>
+  <div class="snapshot-card"><span class="label">Создан</span><strong>{{ snapshot.created_at|datetime_utc }}</strong><span>Extractor {{ snapshot.source_code_version }}</span></div>
+</section>
+<section class="metrics-grid">
+  <article class="metric-card"><span class="metric-value">{{ manifest.raw_object_count }}</span><span class="metric-label">Raw objects</span></article>
+  <article class="metric-card"><span class="metric-value">{{ manifest.observation_count }}</span><span class="metric-label">Observations</span></article>
+  <article class="metric-card"><span class="metric-value">{{ manifest.project_window_count }}</span><span class="metric-label">Project windows</span></article>
+  <article class="metric-card"><span class="metric-value">{{ validation.error_count }}</span><span class="metric-label">Ошибки</span></article>
+  <article class="metric-card"><span class="metric-value">{{ validation.warning_count }}</span><span class="metric-label">Предупреждения</span></article>
+</section>
+<div class="content-grid">
+  <section class="panel">
+    <p class="eyebrow">Validation</p><h2>{{ validation.status }}</h2>
+    {% if validation.errors %}<div class="notice notice--error"><strong>Обнаружены ошибки целостности.</strong></div>{% endif %}
+    <div class="notice-list">
+      {% for notice in validation.errors %}<div class="notice notice--error"><strong>{{ notice.code }}</strong> · {{ notice.entity }}<p>{{ notice.detail }}</p></div>{% endfor %}
+      {% for notice in validation.warnings %}<div class="notice notice--warning"><strong>{{ notice.code }}</strong> · {{ notice.entity }}<p>{{ notice.detail }}</p></div>{% endfor %}
+      {% if not validation.errors and not validation.warnings %}<p>Ошибок и предупреждений нет.</p>{% endif %}
+    </div>
+  </section>
+  <section class="panel">
+    <p class="eyebrow">Воспроизведение</p><h2>Manifest и exports</h2>
+    <dl class="definition-list">
+      <div><dt>Config SHA-256</dt><dd><code>{{ manifest.research_config_sha256 }}</code></dd></div>
+      <div><dt>Raw manifest SHA-256</dt><dd><code>{{ manifest.raw_snapshot_manifest_sha256 }}</code></dd></div>
+      <div><dt>Database schema</dt><dd>{{ manifest.database_schema_version }}</dd></div>
+      <div><dt>Analysis version</dt><dd>{{ manifest.analysis_version }}</dd></div>
+      <div><dt>Random seed</dt><dd>{{ manifest.random_seed }}</dd></div>
+    </dl>
+    <div class="download-list">
+      <a href="/api/v1/snapshots/{{ snapshot.run_id }}/exports/profile.json">Profile JSON</a>
+      <a href="/api/v1/snapshots/{{ snapshot.run_id }}/exports/observations.csv">Observations CSV</a>
+      {% for name, file in manifest.files.items() %}<a href="/api/v1/snapshots/{{ snapshot.run_id }}/exports/{{ name }}.parquet">{{ name }}.parquet · {{ file.rows }} rows</a>{% endfor %}
+    </div>
+    <p class="muted">Offline reproduction: <code>make reproduce</code></p>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">Exclusions</p><h2>Исключённые наблюдения · {{ exclusions.total }}</h2></div></div>
+  {% if exclusions.items %}<div class="table-scroll"><table class="data-table"><thead><tr><th>Тип</th><th>Сущность</th><th>Причина</th><th>Пояснение</th></tr></thead><tbody>{% for item in exclusions.items %}<tr><td>{{ item.entity_type }}</td><td>{{ item.entity_id }}</td><td>{{ item.reason_code }}</td><td>{{ item.reason_detail }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Исключённых наблюдений нет.</p>{% endif %}
+</section>
+{% endblock %}

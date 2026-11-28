@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.saas
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - saas-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    init: true
+
+volumes:
+  saas-data:

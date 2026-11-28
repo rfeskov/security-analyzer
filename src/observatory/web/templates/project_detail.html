@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Обзор</a><span>/</span><a href="/snapshots/{{ snapshot.run_id }}/projects">Проекты</a><span>/</span><span>{{ project.project_id }}</span></nav>
+<section class="page-heading">
+  <div><p class="eyebrow">{{ project.package_purl }}</p><h1>{{ project.project_id }}</h1><p class="lead"><a href="{{ project.repository_url }}" rel="noopener noreferrer" target="_blank">{{ project.repository_url }}</a></p></div>
+  <div class="snapshot-card"><span class="label">Repository mapping</span><strong>{{ project.repository_mapping.status }}</strong><span>{{ project.repository_mapping.method }}</span></div>
+</section>
+{% if project.repository_mapping.status != 'validated' %}
+<div class="notice notice--warning" role="note"><strong>Требуется проверка связи.</strong> Пакет и репозиторий сопоставлены автоматически; это не attestation и не ручное подтверждение.</div>
+{% endif %}
+<section class="metrics-grid" aria-label="Покрытие проекта">
+  <article class="metric-card"><span class="metric-value">{{ project.coverage.vulnerabilities }}</span><span class="metric-label">Уязвимости</span></article>
+  <article class="metric-card"><span class="metric-value">{{ project.coverage.patch_available_at_publication }}</span><span class="metric-label">Исправления при публикации</span></article>
+  <article class="metric-card"><span class="metric-value">{{ project.coverage.with_maintenance_window }}</span><span class="metric-label">Maintenance windows</span></article>
+  <article class="metric-card"><span class="metric-value">{{ project.coverage.right_censored }}</span><span class="metric-label">Censored</span></article>
+  <article class="metric-card"><span class="metric-value">{{ project.latest_hhi|number }}</span><span class="metric-label">HHI · Top-1 {{ project.latest_top_1_share|percent }}</span></article>
+</section>
+<div class="section-heading"><div><p class="eyebrow">Remediation</p><h2>Уязвимости проекта</h2></div><a href="/api/v1/snapshots/{{ snapshot.run_id }}/exports/profile.json">Скачать JSON</a></div>
+<div class="vulnerability-list">
+  {% for vulnerability in project.vulnerabilities %}
+  {% set fix = vulnerability.fix_observation %}
+  <article class="vulnerability-card">
+    <div class="vulnerability-main">
+      <div class="vulnerability-title"><a href="/snapshots/{{ snapshot.run_id }}/vulnerabilities/{{ vulnerability.vulnerability_id }}?project_id={{ project.project_id }}">{{ vulnerability.vulnerability_id }}</a></div>
+      <div class="aliases">{{ vulnerability.aliases|join(' · ') }}</div>
+      <p class="status status--{{ fix.classification }}">{{ fix.display_status }}</p>
+      <p>{{ fix.display_delta }}</p>
+    </div>
+    <dl class="vulnerability-metrics">
+      <div><dt>Fixed version</dt><dd>{{ fix.fixed_version|number }}</dd></div>
+      <div><dt>Fixed release</dt><dd>{{ fix.fixed_release_at|datetime_utc }}</dd></div>
+      <div><dt>HHI</dt><dd>{{ vulnerability.maintenance_window.hhi|number if vulnerability.maintenance_window else 'Нет данных' }}</dd></div>
+      <div><dt>Commits</dt><dd>{{ vulnerability.maintenance_window.commit_count if vulnerability.maintenance_window else 'Нет данных' }}</dd></div>
+    </dl>
+    <a class="details-link" href="/snapshots/{{ snapshot.run_id }}/vulnerabilities/{{ vulnerability.vulnerability_id }}?project_id={{ project.project_id }}">Timeline и evidence</a>
+  </article>
+  {% else %}
+  <div class="empty-state"><h2>Нет observations</h2><p>Для этого проекта в snapshot нет remediation observations.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

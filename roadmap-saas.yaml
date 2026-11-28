@@ -1,0 +1,74 @@
+version: 1
+project: opensource-security-observatory-saas-pw5-6
+next_milestone: saas_delivery
+
+milestones:
+  - id: saas_design
+    title: Practical Work 5 — SaaS design brief и API contract
+    status: done
+    depends_on: []
+    evidence:
+      - docs/saas-design.md
+      - docs/saas-plan.md
+    runtime_evidence: []
+
+  - id: saas_tenancy
+    title: Tenants, verified test tokens и tenant-scoped storage
+    status: done
+    depends_on: [saas_design]
+    evidence:
+      - src/observatory/saas/models.py
+      - src/observatory/saas/database.py
+      - src/observatory/saas/api.py
+      - src/observatory/saas/schemas.py
+      - src/observatory/saas/fixtures.py
+      - src/observatory/saas/migrations/versions/c41f0e28a9d2_saas_initial.py
+      - tests/saas/test_tenancy.py
+    runtime_evidence: []
+
+  - id: saas_analysis_workflow
+    title: Synthetic project и dependency analysis workflow
+    status: done
+    depends_on: [saas_tenancy]
+    evidence:
+      - src/observatory/saas/api.py
+      - src/observatory/saas/service.py
+      - src/observatory/saas/schemas.py
+      - src/observatory/saas/fixtures.py
+      - tests/saas/test_workflow.py
+    runtime_evidence: []
+
+  - id: saas_plan_limits
+    title: Транзакционные plan allowances и limit responses
+    status: done
+    depends_on: [saas_analysis_workflow]
+    evidence:
+      - src/observatory/saas/api.py
+      - tests/saas/test_limits.py
+    runtime_evidence: []
+
+  - id: saas_docker_acceptance
+    title: Docker demo и проверки normal/isolation/limit
+    status: done
+    depends_on: [saas_plan_limits]
+    evidence:
+      - Dockerfile.saas
+      - compose.saas.yaml
+      - src/observatory/cli.py
+      - scripts/saas_acceptance.py
+      - docs/saas-acceptance-results.md
+      - README.md
+    runtime_evidence:
+      - artifacts/saas/acceptance-results.json
+      - artifacts/saas/container-image-inspect.json
+      - artifacts/saas/container-inspect.json
+
+  - id: saas_delivery
+    title: README, design changes и GitHub submission
+    status: in_progress
+    depends_on: [saas_docker_acceptance]
+    evidence:
+      - README.md
+      - docs/saas-design.md
+      - docs/saas-acceptance-results.md
+    runtime_evidence: []

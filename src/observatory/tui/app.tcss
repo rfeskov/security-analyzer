@@ -1,0 +1,101 @@
+Screen {
+  background: $background;
+  color: $text;
+}
+
+#snapshot-toolbar {
+  height: 3;
+  padding: 0 1;
+  background: $panel;
+}
+
+#snapshot-label {
+  width: 1fr;
+  padding: 1 1;
+}
+
+#snapshot-button {
+  width: 24;
+}
+
+#main-tabs {
+  height: 1fr;
+}
+
+.panel {
+  height: auto;
+  padding: 1 2;
+  margin: 1;
+  border: round $primary;
+}
+
+DataTable {
+  height: 1fr;
+  min-height: 8;
+  margin: 0 1;
+}
+
+#project-filters {
+  height: 3;
+  margin: 0 1;
+}
+
+#project-search {
+  width: 1fr;
+}
+
+#project-classification {
+  width: 30;
+}
+
+#apply-filter {
+  width: 16;
+}
+
+#projects-summary {
+  height: 2;
+  padding: 0 2;
+  color: $text-muted;
+}
+
+#snapshot-scroll, #project-scroll, #vulnerability-scroll {
+  height: 1fr;
+}
+
+.detail-summary {
+  height: auto;
+  padding: 1 2;
+  margin: 1;
+  border: round $primary;
+}
+
+.section-title {
+  height: 2;
+  padding: 1 2 0 2;
+  text-style: bold;
+  color: $accent;
+}
+
+.help-text {
+  height: 2;
+  padding: 0 2;
+  color: $text-muted;
+}
+
+#vulnerability-timeline, #affected-ranges, #evidence-table {
+  height: auto;
+  max-height: 18;
+  min-height: 5;
+  margin-bottom: 1;
+}
+
+#project-vulnerabilities {
+  height: 1fr;
+  min-height: 10;
+}
+
+#artifact-table {
+  height: auto;
+  max-height: 20;
+  min-height: 6;
+}

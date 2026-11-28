@@ -1,0 +1,324 @@
+[
+    {
+        "Id": "86bc66de17b9f3e0d1077c20c6ee7e44caf7c38a553b61e9a30ea3e3fca122c4",
+        "Created": "2026-11-28T15:19:01.008863213Z",
+        "Path": "/opt/venv/bin/python",
+        "Args": [
+            "-m",
+            "observatory.cli",
+            "saas",
+            "--database",
+            "/app/data/saas.sqlite",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 7330,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-28T15:19:01.747246172Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-11-28T15:19:17.316339721Z",
+                        "End": "2026-11-28T15:19:17.752045096Z",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-11-28T15:19:27.75380192Z",
+                        "End": "2026-11-28T15:19:28.209453003Z",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-11-28T15:19:38.213558217Z",
+                        "End": "2026-11-28T15:19:38.666171092Z",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-11-28T15:19:48.66899018Z",
+                        "End": "2026-11-28T15:19:49.179568055Z",
+                        "ExitCode": 0,
+                        "Output": ""
+                    },
+                    {
+                        "Start": "2026-11-28T15:19:59.185559462Z",
+                        "End": "2026-11-28T15:19:59.630094921Z",
+                        "ExitCode": 0,
+                        "Output": ""
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:3b2ba0e961878a6f81e970da3569eefe4b929c33b50519fe8d28a11375e5d44e",
+        "ResolvConfPath": "/var/lib/docker/containers/86bc66de17b9f3e0d1077c20c6ee7e44caf7c38a553b61e9a30ea3e3fca122c4/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/86bc66de17b9f3e0d1077c20c6ee7e44caf7c38a553b61e9a30ea3e3fca122c4/hostname",
+        "HostsPath": "/var/lib/docker/containers/86bc66de17b9f3e0d1077c20c6ee7e44caf7c38a553b61e9a30ea3e3fca122c4/hosts",
+        "LogPath": "",
+        "Name": "/security-analyzer-app-1",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": [
+            "65770da3b3d1f0204cb3060ec50bf03a0c7071b4b31888887a0ed4df67bb55b7"
+        ],
+        "HostConfig": {
+            "Binds": [
+                "security-analyzer_saas-data:/app/data:rw"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "local",
+                "Config": {}
+            },
+            "NetworkMode": "security-analyzer_default",
+            "PortBindings": {
+                "8000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "8000"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": null,
+            "DnsSearch": null,
+            "ExtraHosts": [],
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": true,
+            "SecurityOpt": null,
+            "Tmpfs": {
+                "/tmp": ""
+            },
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": null,
+            "BlkioDeviceReadBps": null,
+            "BlkioDeviceWriteBps": null,
+            "BlkioDeviceReadIOps": null,
+            "BlkioDeviceWriteIOps": null,
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": null,
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ],
+            "Init": true
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "security-analyzer_saas-data",
+                "Source": "/var/lib/docker/volumes/security-analyzer_saas-data/_data",
+                "Destination": "/app/data",
+                "Driver": "local",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "86bc66de17b9",
+            "Domainname": "",
+            "User": "observatory",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "ExposedPorts": {
+                "8000/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+                "PYTHON_VERSION=3.12.16",
+                "PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1"
+            ],
+            "Cmd": [
+                "saas",
+                "--database",
+                "/app/data/saas.sqlite",
+                "--host",
+                "0.0.0.0",
+                "--port",
+                "8000"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD",
+                    "/opt/venv/bin/python",
+                    "-c",
+                    "import httpx; httpx.get('http://127.0.0.1:8000/health', timeout=3).raise_for_status()"
+                ],
+                "Interval": 10000000000,
+                "Timeout": 5000000000,
+                "StartPeriod": 15000000000,
+                "Retries": 6
+            },
+            "Image": "security-analyzer-app",
+            "Volumes": null,
+            "WorkingDir": "/app",
+            "Entrypoint": [
+                "/opt/venv/bin/python",
+                "-m",
+                "observatory.cli"
+            ],
+            "Labels": {
+                "com.docker.compose.config-hash": "48ff779bd081f1e76456eaccd14d495e29aa90946a10a7af7aa8e9926ecb4752",
+                "com.docker.compose.container-number": "1",
+                "com.docker.compose.depends_on": "",
+                "com.docker.compose.image": "sha256:b1ca11487dccc8760fa0a714cd6da92c8898591a67b791d8a98f325c15cfb688",
+                "com.docker.compose.oneoff": "False",
+                "com.docker.compose.project": "security-analyzer",
+                "com.docker.compose.project.config_files": "/Users/rfeskov/Documents/Repos/security-analyzer/compose.saas.yaml",
+                "com.docker.compose.project.working_dir": "/Users/rfeskov/Documents/Repos/security-analyzer",
+                "com.docker.compose.service": "app",
+                "com.docker.compose.version": "5.6.1",
+                "org.opencontainers.image.created": "unknown",
+                "org.opencontainers.image.licenses": "Apache-2.0",
+                "org.opencontainers.image.revision": "unknown",
+                "org.opencontainers.image.title": "Dependency Security SaaS",
+                "org.opencontainers.image.version": "0.1.0"
+            },
+            "StopSignal": "SIGTERM"
+        },
+        "NetworkSettings": {
+            "SandboxID": "6330376736d33c2503a22c92716076e052cf647644db78d5e67dc775ff873375",
+            "SandboxKey": "/var/run/docker/netns/6330376736d3",
+            "Ports": {
+                "8000/tcp": [
+                    {
+                        "HostIp": "127.0.0.1",
+                        "HostPort": "8000"
+                    }
+                ]
+            },
+            "Networks": {
+                "security-analyzer_default": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": [
+                        "security-analyzer-app-1",
+                        "app"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "67971f49ab9d2dfa8599f39642e9a66ce832b25263714ec4828348195c97d51c",
+                    "EndpointID": "a61cef74d4423ed18dfca42c55c2dac9df4d7fdfe5f30f762b36deba8453d5eb",
+                    "Gateway": "172.19.0.1",
+                    "IPAddress": "172.19.0.2",
+                    "MacAddress": "56:6f:bc:c8:fa:8a",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "security-analyzer-app-1",
+                        "app",
+                        "86bc66de17b9"
+                    ]
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:b1ca11487dccc8760fa0a714cd6da92c8898591a67b791d8a98f325c15cfb688",
+            "size": 2005,
+            "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+            }
+        }
+    }
+]

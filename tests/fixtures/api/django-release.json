@@ -1,0 +1,13 @@
+{
+  "versionKey": {"system": "PYPI", "name": "django", "version": "5.2.17"},
+  "publishedAt": "2026-08-04T15:03:59Z",
+  "advisoryKeys": [],
+  "links": [{"label": "SOURCE_REPO", "url": "https://github.com/django/django"}],
+  "relatedProjects": [
+    {
+      "projectKey": {"id": "github.com/django/django"},
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+    }
+  ]
+}

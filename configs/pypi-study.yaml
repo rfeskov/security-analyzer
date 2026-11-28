@@ -1,0 +1,84 @@
+schema_version: 1
+status: draft
+
+project:
+  name: opensource-security-observatory
+  ecosystem: PyPI
+  repository_platform: github
+
+observation:
+  start: "2022-01-01T00:00:00Z"
+  end_exclusive: "2026-01-01T00:00:00Z"
+
+sample:
+  path: configs/pypi-pilot.csv
+  mode: engineering_vertical_slice
+  require_reviewed_advisory: true
+  selection_protocol: docs/research-protocol.md
+
+storage:
+  raw_dir: data/raw
+  database: data/observatory.sqlite
+  processed_dir: data/processed
+  reports_dir: data/reports
+  validation_dir: data/validation
+
+collection:
+  sources:
+    - git
+    - ghsa
+    - osv
+    - depsdev
+  max_concurrency: 4
+  timeout_seconds: 30
+  retry_attempts: 5
+  resume: true
+  execute_repository_code: false
+
+maintenance:
+  primary_window_days: 365
+  sensitivity_windows_days:
+    - 180
+    - 365
+  exclude_bots: true
+  bot_logins:
+    - dependabot[bot]
+    - renovate[bot]
+    - github-actions[bot]
+  merge_commits_primary: include
+  merge_commits_sensitivity:
+    - include
+    - exclude
+  identity_map: null
+
+remediation:
+  publication_primary: ghsa_published_at
+  publication_sensitivity:
+    - ghsa_published_at
+    - nvd_published_at
+  release_timestamp: registry_published_at
+  fixed_release_aggregation: earliest_verified
+  right_censor_at_observation_end: true
+
+security_practices:
+  enabled: false
+  use_aggregate_score_as_ground_truth: false
+
+# Включается после проверки основного remediation pipeline.
+dependencies:
+  enabled: false
+  graph_types:
+    - declared
+    - resolved
+    - locked
+
+analysis:
+  primary_outcome: patch_available_at_publication
+  secondary_outcome: post_publication_fix_delay
+  cluster_by: project_id
+  random_seed: 42
+  run_robustness_checks: true
+
+validation:
+  manual_labels: data/validation/manual_labels.csv
+  quality_report: data/reports/validation-report.html

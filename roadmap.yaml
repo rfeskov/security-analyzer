@@ -1,0 +1,348 @@
+version: 1
+project: opensource-security-observatory
+next_milestone: manual_validation
+
+milestones:
+  - id: foundation
+    title: Инженерный фундамент и reproduction harness
+    status: done
+    depends_on: []
+    evidence:
+      - pyproject.toml
+      - uv.lock
+      - Makefile
+      - src/observatory/storage/migrations/versions/a8c4ec04bce9_initial_schema.py
+      - .github/workflows/ci.yml
+      - scripts/check_progress.py
+      - tests/unit/test_progress.py
+      - docs/testing-harness.md
+      - docs/production-readiness.md
+    runtime_evidence: []
+
+  - id: django_vertical_slice
+    title: Реальный Django snapshot и offline reproduction
+    status: done
+    depends_on: [foundation]
+    evidence:
+      - configs/django-vertical-slice.yaml
+      - src/observatory/build.py
+      - tests/e2e/test_pipeline.py
+      - tests/e2e/test_collectors.py
+      - docs/current-status.md
+    runtime_evidence:
+      - data/reports/profile.json
+      - data/reports/validation.json
+      - data/processed/dataset-manifest.json
+
+  - id: interface_read_model
+    title: Read model, presentation DTO и snapshot-scoped FastAPI
+    status: done
+    depends_on: [django_vertical_slice]
+    evidence:
+      - src/observatory/query/service.py
+      - src/observatory/presentation/dto.py
+      - src/observatory/presentation/formatters.py
+      - src/observatory/api/app.py
+      - src/observatory/reports.py
+      - tests/api/test_api.py
+      - tests/unit/test_formatters.py
+      - docs/current-status.md
+    runtime_evidence:
+      - data/reports/api-smoke.json
+
+  - id: web_mvp
+    title: Читаемый Web MVP
+    status: done
+    depends_on: [interface_read_model]
+    evidence:
+      - src/observatory/web/routes.py
+      - src/observatory/web/templates/base.html
+      - src/observatory/web/templates/overview.html
+      - src/observatory/web/templates/projects.html
+      - src/observatory/web/templates/project_detail.html
+      - src/observatory/web/templates/vulnerability_detail.html
+      - src/observatory/web/templates/snapshot_detail.html
+      - src/observatory/web/static/app.css
+      - src/observatory/web/static/app.js
+      - tests/web/test_pages.py
+      - tests/web/test_browser.py
+      - docs/third-party-assets.md
+      - docs/current-status.md
+    runtime_evidence:
+      - data/reports/web-smoke.json
+      - data/reports/web-overview.png
+      - data/reports/web-vulnerability.png
+      - data/reports/web-mobile.png
+
+  - id: tui_mvp
+    title: Локальный offline Textual TUI
+    status: done
+    depends_on: [interface_read_model]
+    evidence:
+      - src/observatory/repositories/base.py
+      - src/observatory/repositories/local.py
+      - src/observatory/tui/app.py
+      - src/observatory/tui/app.tcss
+      - src/observatory/cli.py
+      - tests/tui/test_tui.py
+      - docs/current-status.md
+    runtime_evidence:
+      - data/reports/tui-smoke.json
+      - data/reports/tui-overview.png
+      - data/reports/tui-vulnerability.png
+      - data/reports/tui-observations.csv
+
+  - id: remote_tui
+    title: Remote TUI через API v1
+    status: done
+    depends_on: [tui_mvp, interface_read_model]
+    evidence:
+      - src/observatory/repositories/http.py
+      - src/observatory/repositories/base.py
+      - src/observatory/repositories/local.py
+      - src/observatory/api/app.py
+      - src/observatory/tui/app.py
+      - src/observatory/cli.py
+      - tests/repositories/test_http_repository.py
+      - tests/remote/conftest.py
+      - tests/remote/test_remote_tui.py
+      - tests/remote/test_cli.py
+      - docs/current-status.md
+    runtime_evidence:
+      - data/reports/remote-tui-smoke.json
+      - data/reports/remote-tui-overview.png
+      - data/reports/remote-tui-vulnerability.png
+      - data/reports/remote-tui-observations.csv
+
+  - id: release_engineering
+    title: Release engineering, verified container и supply chain
+    status: pending
+    depends_on: [remote_tui]
+    evidence:
+      - Dockerfile
+      - LICENSE
+      - CHANGELOG.md
+      - Makefile
+      - scripts/release_manifest.py
+      - .github/workflows/ci.yml
+      - tests/unit/test_release_manifest.py
+      - tests/unit/test_release_packaging.py
+      - docs/release-process.md
+      - docs/current-status.md
+    runtime_evidence:
+      - dist/release-manifest.json
+      - dist/sbom.cdx.json
+      - dist/dependency-scan.json
+      - dist/opensource_security_observatory-0.1.0-py3-none-any.whl
+      - dist/opensource_security_observatory-0.1.0.tar.gz
+      - dist/container-image-inspect.json
+      - dist/container-smoke.json
+      - dist/container-scan.json
+      - dist/container-scan-full.json
+    production_gate: true
+    verification:
+      required:
+        - ci_run_url
+        - container_image_digest
+        - sbom_report
+        - dependency_scan_report
+        - container_scan_report
+        - unfixed_vulnerability_review
+        - release_artifacts_manifest
+        - verified_at
+      records:
+        container_image_digest: sha256:dc6ebcc6aea50d59b696ee0c45df4eb658a4f52d8a22a3e67fbbb7e8d798ee53
+        sbom_report: dist/sbom.cdx.json
+        dependency_scan_report: dist/dependency-scan.json
+        container_scan_report: dist/container-scan.json
+        unfixed_vulnerability_review: docs/security-unfixed-findings.md
+        release_artifacts_manifest: dist/release-manifest.json
+        verified_at: "2026-11-26T09:22:49Z"
+
+  - id: snapshot_lifecycle
+    title: Immutable snapshots, publication, rollback и restore
+    status: pending
+    depends_on: [release_engineering, django_vertical_slice]
+    evidence: []
+    runtime_evidence: []
+    production_gate: true
+    verification:
+      required:
+        - multi_snapshot_test
+        - atomic_publication_test
+        - rollback_test
+        - backup_restore_test
+        - retention_policy
+        - schema_upgrade_test
+        - verified_at
+      records: {}
+
+  - id: security_privacy_hardening
+    title: Security, privacy и redistribution hardening
+    status: pending
+    depends_on: [snapshot_lifecycle, web_mvp, remote_tui]
+    evidence: []
+    runtime_evidence: []
+    production_gate: true
+    verification:
+      required:
+        - threat_model
+        - security_test_report
+        - privacy_review
+        - redistribution_license_review
+        - vulnerability_reporting_policy
+        - verified_at
+      records: {}
+
+  - id: operations_readiness
+    title: HTTPS, observability, SLO и operating runbooks
+    status: pending
+    depends_on: [security_privacy_hardening, release_engineering]
+    evidence: []
+    runtime_evidence: []
+    production_gate: true
+    verification:
+      required:
+        - https_smoke_test
+        - deployment_runbook
+        - rollback_runbook
+        - monitoring_alerting_test
+        - slo_document
+        - incident_response_runbook
+        - verified_at
+      records: {}
+
+  - id: performance_reliability
+    title: Load, concurrency, failure recovery и capacity
+    status: pending
+    depends_on: [operations_readiness]
+    evidence: []
+    runtime_evidence: []
+    production_gate: true
+    verification:
+      required:
+        - load_test_report
+        - concurrency_test_report
+        - failure_recovery_test
+        - resource_limits_document
+        - capacity_report
+        - verified_at
+      records: {}
+
+  - id: public_read_only
+    title: Публичная read-only витрина frozen snapshots
+    status: pending
+    depends_on: [web_mvp, performance_reliability]
+    evidence: []
+    runtime_evidence: []
+    production_gate: true
+    verification:
+      required:
+        - public_https_smoke_test
+        - public_write_endpoints_disabled_test
+        - public_privacy_review
+        - backup_restore_test
+        - rollback_test
+        - verified_at
+      records: {}
+
+  - id: public_jobs
+    title: Авторизованные публичные задания анализа
+    status: pending
+    depends_on: [public_read_only]
+    evidence: []
+    runtime_evidence: []
+    production_gate: true
+    verification:
+      required:
+        - authentication_test
+        - quota_abuse_test
+        - ssrf_test_report
+        - worker_isolation_test
+        - job_recovery_test
+        - verified_at
+      records: {}
+
+  - id: pilot
+    title: Исследовательская пилотная выборка 10–15 проектов
+    status: done
+    depends_on: [django_vertical_slice]
+    evidence:
+      - scripts/build_pilot_sample.py
+      - scripts/summarize_pilot.py
+      - configs/pypi-pilot-study.yaml
+      - configs/pypi-pilot-projects.csv
+      - tests/unit/test_pilot_sample.py
+      - tests/integration/test_pilot_summary.py
+      - docs/research-protocol.md
+      - docs/pilot-findings.md
+      - docs/current-status.md
+    runtime_evidence:
+      - data/raw/pilot-sampling/manifest.json
+      - data/processed/pilot-sampling-frame.json
+      - data/pilot/processed/dataset-manifest.json
+      - data/pilot/reports/profile.json
+      - data/pilot/reports/validation.json
+      - data/pilot/reports/coverage-summary.json
+      - data/pilot/reports/independent-window-check.json
+
+  - id: manual_validation
+    title: Ручная validation sample и качество mappings
+    status: pending
+    depends_on: [pilot]
+    evidence:
+      - scripts/prepare_manual_validation.py
+      - scripts/score_manual_validation.py
+      - src/observatory/normalization/repositories.py
+      - tests/unit/test_manual_validation.py
+      - docs/validation-protocol.md
+      - docs/validation-report.md
+      - docs/current-status.md
+    runtime_evidence:
+      - data/pilot/validation/repository-review.csv
+      - data/pilot/validation/fix-mapping-review.csv
+      - data/pilot/validation/omission-review.csv
+      - data/pilot/validation/validation-sample.json
+      - data/pilot/validation/quality-report.json
+      - data/pilot/validation/repository-metadata-manifest.json
+
+  - id: dependency_graph
+    title: Dependency graph и vulnerable paths
+    status: done
+    depends_on: [django_vertical_slice]
+    evidence:
+      - pyproject.toml
+      - uv.lock
+      - Makefile
+      - src/observatory/collectors/depsdev.py
+      - src/observatory/dependency_graph.py
+      - src/observatory/metrics/dependencies.py
+      - src/observatory/cli.py
+      - tests/unit/test_dependency_graph.py
+      - tests/e2e/test_graph_cli.py
+      - docs/dependency-graph.md
+      - docs/current-status.md
+    runtime_evidence:
+      - data/reports/django-dependency-graph.json
+      - data/graph/raw/manifests/20261127T095057-3c151a0d3206.jsonl
+
+  - id: statistical_analysis
+    title: Survival analysis и robustness reports
+    status: pending
+    depends_on: [manual_validation]
+    evidence: []
+    runtime_evidence: []
+
+  - id: research_ui
+    title: Сравнение проектов и исследовательские визуализации
+    status: pending
+    depends_on: [web_mvp, statistical_analysis]
+    evidence: []
+    runtime_evidence: []
+
+  - id: research_release
+    title: Воспроизводимый исследовательский релиз
+    status: pending
+    depends_on: [research_ui, public_read_only, statistical_analysis]
+    evidence: []
+    runtime_evidence: []

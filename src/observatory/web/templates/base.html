@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · OpenSource Security Observatory</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script defer src="/static/vendor/htmx.min.js"></script>
+  {% block extra_head %}{% endblock %}
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="OpenSource Security Observatory — обзор">
+        <span class="brand-mark" aria-hidden="true">OSS</span>
+        <span>Security Observatory</span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="/"{% if title == 'Обзор' %} aria-current="page"{% endif %}>Обзор</a>
+        <a href="/snapshots/{{ snapshot.run_id if snapshot else 'latest' }}/projects"{% if title == 'Проекты' %} aria-current="page"{% endif %}>Проекты</a>
+        {% if snapshot %}
+        <a href="/snapshots/{{ snapshot.run_id }}/validation"{% if title.startswith('Snapshot') %} aria-current="page"{% endif %}>Snapshot</a>
+        {% endif %}
+        <a href="/api/docs">API</a>
+      </nav>
+    </div>
+  </header>
+  <div class="container">
+    <div id="htmx-error" class="notice notice--error" role="alert" hidden>
+      Не удалось обновить данные. Повторите запрос или перезагрузите страницу.
+    </div>
+  </div>
+  <main id="main-content" class="container main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Read-only исследовательская витрина</span>
+      {% if snapshot %}<span>Snapshot {{ snapshot.run_id }}</span>{% endif %}
+      <span>Ассоциации не являются доказательством причинности</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% if projects %}
+<div class="table-scroll">
+  <table class="data-table">
+    <thead><tr><th scope="col">Проект</th><th scope="col">HHI</th><th scope="col">Top-1</th><th scope="col">Уязвимости</th><th scope="col">При публикации</th><th scope="col">Censored</th><th scope="col">Coverage</th></tr></thead>
+    <tbody>
+      {% for project in projects %}
+      <tr>
+        <th scope="row"><a href="/snapshots/{{ snapshot.run_id }}/projects/{{ project.project_id }}">{{ project.project_id }}</a><span class="cell-secondary">{{ project.package_purl }}</span></th>
+        <td>{{ project.latest_hhi|number }}</td>
+        <td>{{ project.latest_top_1_share|percent }}</td>
+        <td>{{ project.coverage.vulnerabilities }}</td>
+        <td>{{ project.coverage.patch_available_at_publication }}</td>
+        <td>{{ project.coverage.right_censored }}</td>
+        <td>{{ project.coverage.with_maintenance_window }} / {{ project.coverage.vulnerabilities }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><h2>Проекты не найдены</h2><p>Измените фильтры или выберите другой snapshot.</p></div>
+{% endif %}

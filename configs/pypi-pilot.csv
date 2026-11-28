@@ -1,0 +1,2 @@
+project_id,package_purl,repository_url,role,mapping_method,mapping_status,notes
+django-vertical-slice,pkg:pypi/django,https://github.com/django/django,engineering_vertical_slice,registry_metadata,needs_validation,"Engineering smoke case only; not automatically included in the research sample"

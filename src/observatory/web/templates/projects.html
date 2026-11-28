@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">Каталог snapshot</p><h1>Проекты</h1><p class="lead">Фильтры сохраняются в URL, поэтому представление можно воспроизвести и передать.</p></div>
+</section>
+<section class="panel">
+  <form method="get" action="/snapshots/{{ snapshot.run_id }}/projects" class="filters" hx-get="/snapshots/{{ snapshot.run_id }}/projects" hx-target="#project-results" hx-swap="innerHTML" hx-push-url="true">
+    <input type="hidden" name="limit" value="{{ limit }}">
+    <div class="field field--search">
+      <label for="search">Поиск по проекту, пакету или репозиторию</label>
+      <input id="search" name="search" type="search" value="{{ search }}" placeholder="Например, django">
+    </div>
+    <div class="field">
+      <label for="classification">Remediation</label>
+      <select id="classification" name="classification">
+        <option value="">Все классы</option>
+        {% for value, label in [('fix_before_publication', 'До публикации'), ('fix_at_publication', 'В момент публикации'), ('fix_after_publication', 'После публикации'), ('no_fixed_release_observed', 'Нет исправления'), ('fixed_release_time_unknown', 'Дата неизвестна')] %}
+        <option value="{{ value }}"{% if classification == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="mapping_status">Repository mapping</label>
+      <select id="mapping_status" name="mapping_status">
+        <option value="">Все статусы</option>
+        <option value="validated"{% if mapping_status == 'validated' %} selected{% endif %}>Validated</option>
+        <option value="needs_validation"{% if mapping_status == 'needs_validation' %} selected{% endif %}>Needs validation</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="button button--primary">Применить</button>
+      <a class="button button--secondary" href="/snapshots/{{ snapshot.run_id }}/projects">Сбросить</a>
+    </div>
+  </form>
+</section>
+<div id="project-results" aria-live="polite">
+  {% include "partials/project_results.html" %}
+</div>
+{% endblock %}

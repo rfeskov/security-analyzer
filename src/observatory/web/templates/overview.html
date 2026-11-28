@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block extra_head %}<script defer src="/static/vendor/plotly-basic.min.js"></script>{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Исследовательский snapshot</p>
+    <h1>Безопасность и сопровождение OSS</h1>
+    <p class="lead">Доступность исправлений, структура contributors и качество данных — в одном отчёте.</p>
+  </div>
+  <div class="snapshot-card">
+    <span class="label">Snapshot</span>
+    <code>{{ snapshot.run_id }}</code>
+    <span>{{ snapshot.created_at|datetime_utc }}</span>
+  </div>
+</section>
+
+<section class="metrics-grid" aria-label="Основные показатели">
+  <article class="metric-card"><span class="metric-value">{{ overview.projects }}</span><span class="metric-label">Проекты</span></article>
+  <article class="metric-card"><span class="metric-value">{{ overview.vulnerabilities }}</span><span class="metric-label">Уязвимости</span></article>
+  <article class="metric-card"><span class="metric-value">{{ overview.coverage.patch_available_at_publication }}</span><span class="metric-label">Исправления доступны при публикации</span></article>
+  <article class="metric-card"><span class="metric-value">{{ overview.coverage.right_censored }}</span><span class="metric-label">Правоцензурированные наблюдения</span></article>
+  <article class="metric-card"><span class="metric-value">{{ overview.unvalidated_repositories }}</span><span class="metric-label">Неподтверждённые repository mappings</span></article>
+</section>
+
+<div class="content-grid content-grid--wide-left">
+  <section class="panel">
+    <div class="panel-heading">
+      <div><p class="eyebrow">Remediation</p><h2>Классификация уязвимостей</h2></div>
+      <a href="/snapshots/{{ snapshot.run_id }}/validation">Качество snapshot</a>
+    </div>
+    <div class="chart" data-chart='{{ chart_json }}' role="img" aria-label="Гистограмма классификации уязвимостей"></div>
+    <details class="chart-data">
+      <summary>Таблица значений графика</summary>
+      <table>
+        <thead><tr><th scope="col">Класс</th><th scope="col">Количество</th></tr></thead>
+        <tbody>{% for name, count in overview.classifications.items() %}<tr><td>{{ name|classification_short }}</td><td>{{ count }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+  </section>
+  <aside class="panel">
+    <p class="eyebrow">Покрытие</p>
+    <h2>Что измерено</h2>
+    <dl class="definition-list">
+      <div><dt>Fixed release timestamp</dt><dd>{{ overview.coverage.with_fixed_release_timestamp }} / {{ overview.vulnerabilities }}</dd></div>
+      <div><dt>Maintenance window</dt><dd>{{ overview.coverage.with_maintenance_window }} / {{ overview.vulnerabilities }}</dd></div>
+      <div><dt>Right-censored</dt><dd>{{ overview.coverage.right_censored }}</dd></div>
+    </dl>
+    <p class="muted">Отсутствие advisory не доказывает отсутствие уязвимости. HHI измеряет концентрацию commit activity, а не полномочия maintainers.</p>
+  </aside>
+</div>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div><p class="eyebrow">Каталог</p><h2>Проекты</h2></div>
+    <a href="/snapshots/{{ snapshot.run_id }}/projects">Все проекты</a>
+  </div>
+  {% include "partials/project_table.html" %}
+</section>
+{% endblock %}

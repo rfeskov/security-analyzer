@@ -1,0 +1,16 @@
+project_id,package_purl,repository_url,role,mapping_method,mapping_status,notes
+pypi-mysql-connector-python,pkg:pypi/mysql-connector-python,https://github.com/mysql/mysql-connector-python,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=1;advisories=3
+pypi-paramiko,pkg:pypi/paramiko,https://github.com/warp-tech/russh,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=2;advisories=1
+pypi-openstack-magnum,pkg:pypi/openstack-magnum,https://github.com/openstack/magnum,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=3;advisories=1
+pypi-txaws,pkg:pypi/txaws,https://github.com/twisted/txaws,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=4;advisories=1
+pypi-cheetah,pkg:pypi/cheetah,https://github.com/cheetahtemplate/cheetah,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=5;advisories=1
+pypi-neutron,pkg:pypi/neutron,https://github.com/openstack/neutron,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=6;advisories=14
+pypi-mistune,pkg:pypi/mistune,https://github.com/lepture/mistune,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=7;advisories=2
+pypi-keyring,pkg:pypi/keyring,https://github.com/jaraco/keyring,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=8;advisories=1
+pypi-nebari,pkg:pypi/nebari,https://github.com/nebari-dev/nebari,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=9;advisories=1
+pypi-peppol-py,pkg:pypi/peppol-py,https://github.com/iterasdev/peppol-py,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=10;advisories=1
+pypi-dcnnt,pkg:pypi/dcnnt,https://github.com/cyanomiko/dcnnt-py,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=11;advisories=1
+pypi-searchor,pkg:pypi/searchor,https://github.com/ArjunSharda/Searchor,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=12;advisories=1
+pypi-slixmpp,pkg:pypi/slixmpp,https://github.com/poezio/slixmpp,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=13;advisories=3
+pypi-plone,pkg:pypi/plone,https://github.com/plone/Plone,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=14;advisories=69
+pypi-aries-cloudagent,pkg:pypi/aries-cloudagent,https://github.com/hyperledger/aries-cloudagent-python,research_pilot,ghsa_source_code_location,needs_validation,deterministic_hash_seed=42;rank_position=15;advisories=1

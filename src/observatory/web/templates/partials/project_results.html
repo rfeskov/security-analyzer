@@ -1,0 +1,10 @@
+<div class="results-heading">
+  <p class="muted">Найдено: {{ total }}{% if total %} · показаны {{ offset + 1 }}–{{ offset + projects|length }}{% endif %}</p>
+</div>
+{% include "partials/project_table.html" %}
+{% if previous_url or next_url %}
+<nav class="pagination" aria-label="Страницы проектов">
+  {% if previous_url %}<a class="button button--secondary" href="{{ previous_url }}" hx-get="{{ previous_url }}" hx-target="#project-results" hx-swap="innerHTML" hx-push-url="true">Назад</a>{% endif %}
+  {% if next_url %}<a class="button button--secondary" href="{{ next_url }}" hx-get="{{ next_url }}" hx-target="#project-results" hx-swap="innerHTML" hx-push-url="true">Вперёд</a>{% endif %}
+</nav>
+{% endif %}
