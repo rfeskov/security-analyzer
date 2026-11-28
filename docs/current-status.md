@@ -53,7 +53,7 @@
 - Conditional atomic usage update и analysis insert выполняются в одной транзакции; boundary, invalid input, rollback и concurrent limits проверены.
 - `Dockerfile.saas` и `compose.saas.yaml` собирают/запускают приложение под UID 999 с read-only rootfs и writable data volume.
 - Реальный HTTP container acceptance завершён с overall PASS: normal A/B, isolation с неизменной записью B, A limit 2 и B success при count 3. Evidence: `docs/saas-acceptance-results.md`, `artifacts/saas/`.
-- Design и инструкции: `docs/saas-design.md`, `docs/saas-plan.md`, `README.md`. Это локальный Practical Works 5–6 prototype, не production `public_jobs`; GitHub repository URL ещё не настроен.
+- Design и инструкции: `docs/saas-design.md`, `docs/saas-plan.md`, `README.md`. Это локальный Practical Works 5–6 prototype, не production `public_jobs`. Репозиторий для сдачи: `https://github.com/rfeskov/security-analyzer`.
 
 ### Метрики и отчёты
 
@@ -319,7 +319,7 @@ warnings:       3
 - HHI зависит от принятой identity/bot/merge policy и не измеряет release authority.
 - Production container собран, smoke-tested и отсканирован; full/fixable reports и image digest сохранены. Удалённый CI run по-прежнему не выполнялся, поэтому release gate не завершён.
 - CI workflow создан, но удалённый запуск не выполнялся; локально выполнены те же основные команды.
-- Текущая директория не является Git repository, поэтому `source_code_commit` в manifest равен `null`.
+- Текущая директория является Git repository с remote `github` (`git@github.com:rfeskov/security-analyzer.git`); сохранённый release manifest был создан до Git initialization, поэтому его `source_code_commit` равен `null`.
 
 ## Что ещё не реализовано
 

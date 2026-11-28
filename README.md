@@ -220,7 +220,7 @@ make saas-acceptance
 
 Результаты сохраняются в `artifacts/saas/acceptance-results.json` и `docs/saas-acceptance-results.md`. Проверяются normal use A/B, cross-tenant rejection, целостность записи B и лимиты 2/5. Для локального запуска без Docker: `make saas-init`, затем `make saas`. Для offline tests: `make test-saas`.
 
-Design: `docs/saas-design.md`; технический план: `docs/saas-plan.md`; [фактические container acceptance results](docs/saas-acceptance-results.md); статусы: `make progress-saas`. GitHub repository URL для финальной сдачи ещё не настроен.
+Design: `docs/saas-design.md`; технический план: `docs/saas-plan.md`; [фактические container acceptance results](docs/saas-acceptance-results.md); статусы: `make progress-saas`. Репозиторий для сдачи: [github.com/rfeskov/security-analyzer](https://github.com/rfeskov/security-analyzer).
 
 ## Release artifacts
 

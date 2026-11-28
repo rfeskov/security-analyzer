@@ -110,4 +110,4 @@ Allowance расходуется при успешном `POST /api/v1/projects/
 
 Явный `saas-init` дополнен автоматическим idempotent initialization при старте контейнера. Добавлен tenant-scoped `GET /api/v1/projects/{project_id}` как read-only convenience endpoint. Отдельный SaaS UI, live external APIs и background workers не добавлялись, поскольку они не требуются заданием.
 
-Фактические container results: [acceptance-results](saas-acceptance-results.md). GitHub repository URL на момент локальной реализации ещё не настроен.
+Фактические container results: [acceptance-results](saas-acceptance-results.md). Репозиторий для сдачи: [github.com/rfeskov/security-analyzer](https://github.com/rfeskov/security-analyzer).
