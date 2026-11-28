@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from click import unstyle
 from tests.conftest import write_study_config
 from typer.testing import CliRunner
 
@@ -23,5 +24,6 @@ def test_tui_cli_requires_exactly_one_source(tmp_path):
 def test_tui_cli_help_documents_remote_api():
     result = CliRunner().invoke(app, ["tui", "--help"])
     assert result.exit_code == 0
-    assert "--api" in result.output
-    assert "--export-dir" in result.output
+    output = unstyle(result.output)
+    assert "--api" in output
+    assert "--export-dir" in output
