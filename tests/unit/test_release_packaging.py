@@ -15,14 +15,14 @@ def test_production_dockerfile_is_multi_stage_and_non_root():
     assert 'ENTRYPOINT ["/opt/venv/bin/python", "-m", "observatory.cli"]' in dockerfile
     assert "apt-get install -y --no-install-recommends" in dockerfile
     for package in (
-      "libc-bin",
-      "libc6",
-      "libssl3t64",
-      "openssl",
-      "openssl-provider-legacy",
-      "libzstd1",
+        "libc-bin",
+        "libc6",
+        "libssl3t64",
+        "openssl",
+        "openssl-provider-legacy",
+        "libzstd1",
     ):
-      assert package in dockerfile
+        assert package in dockerfile
     assert "apt-get install -y --no-install-recommends git" not in dockerfile
 
 
