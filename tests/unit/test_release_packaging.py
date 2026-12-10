@@ -22,7 +22,7 @@ def test_production_dockerfile_is_multi_stage_and_non_root():
       "openssl-provider-legacy",
       "libzstd1",
     ):
-    assert package in dockerfile
+      assert package in dockerfile
     assert "apt-get install -y --no-install-recommends git" not in dockerfile
 
 
