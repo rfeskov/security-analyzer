@@ -21,7 +21,7 @@
 | Поле | Тип | Описание |
 |---|---|---|
 | `project_id` | string | Внутренний стабильный ID |
-| `repository_url` | string | Canonical repository URL |
+| `repository_url` | string | Repository URL проекта; до validation может быть GHSA candidate |
 | `package_purl` | string/null | Package URL |
 | `ecosystem` | string | Например, `PyPI` |
 | `repository_mapping_method` | string | Attestation, registry metadata, manual и т. п. |
@@ -29,6 +29,36 @@
 | `repository_mapping_confidence` | string/number | Заранее определённая шкала |
 | `validation_status` | string | `unvalidated`, `validated`, `rejected` |
 | `created_at` | timestamp | Время создания нормализованной записи |
+
+## RepositoryResolution report
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `package_purl` | string | Affected package из advisory, независимо от repository resolution |
+| `ghsa_candidate_repository_url` | string/null | Нормализованный GHSA `source_code_location` candidate |
+| `registry_repository_urls` | list[string] | GitHub candidates из registry metadata |
+| `resolved_repository_url` | string/null | Repository, разрешённый для Git collection; `null` при conflict/ambiguous |
+| `automatic_assessment` | string | `match`, `unknown`, `registry_disagreement`, `ambiguous` |
+| `mapping_status` | string | Статус в sample dataset, не human verification |
+| `mapping_method` | string | Комбинация GHSA/registry evidence |
+| `git_collection_allowed` | boolean | Разрешён ли Git collection по automatic resolution |
+| `notes` | string | Причина и ограничения решения |
+
+Cross-ecosystem batch дополнительно сохраняет `advisory_id`, `cve_id`, `affected_packages`, `affected_ranges` и `research_eligible`. Withdrawn advisory сохраняется с `research_eligible=false` и не входит в `assessment_counts`; `match` и `unknown` остаются автоматическими `needs_validation`, а не human labels.
+
+В `cross-ecosystem-review.csv` поле `confirmed_repository_url` содержит независимо выбранный reviewer репозиторий. `correct` означает, что GHSA candidate подходит пакету и совпадает с confirmed URL; `incorrect` означает, что GHSA candidate не подходит. Пустой confirmed URL при `incorrect` допускает documented exclusion, а automatic `resolved_repository_url` при conflict остаётся пустым.
+
+## Validation readiness
+
+`quality-report.json` использует `schema_version=3`; `cross-ecosystem-quality.json` — `schema_version=2`.
+
+- `ready_for_completion` — strict status: все decided rows, complete exhaustive upstream audit и complete metadata.
+- `ready_with_limitations` — все planned rows имеют human labels, включая `uncertain`, evidence/search scope и complete metadata; допускается только exploratory analysis.
+- `limitations.uncertain_rows` — IDs неопределённых записей по workbook.
+- `limitations.not_applicable_rows` — IDs записей с documented exclusion.
+- `limitations.precision_scope` — напоминание, что precision вычисляется among decided rows only.
+- `limitations.recall_estimated` — `true` только при полном upstream audit; иначе `false`, а recall остаётся `null`.
+- `limitations.analysis_mode` — `standard` при strict completion, `exploratory_only` при limited readiness и `not_ready` при незавершённой validation.
 
 ## ProjectWindow
 

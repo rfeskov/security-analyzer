@@ -1,7 +1,8 @@
 export UV_NO_EDITABLE := 1
 IMAGE ?= opensource-security-observatory:0.1.0
+REVIEWER_ID ?= reviewer-01
 
-.PHONY: setup lint test test-network test-web test-tui test-remote test-graph test-saas e2e reproduce graph reproduce-graph progress progress-saas web tui tui-remote saas-init saas saas-acceptance pilot-sample pilot-collect pilot-build pilot-summary validation-prepare validation-review validation-score release clean-release release-manifest scan-deps container-release scan-container clean
+.PHONY: setup lint test test-network test-web test-tui test-remote test-graph test-saas e2e reproduce graph reproduce-graph progress progress-saas progress-saas78 web tui tui-remote saas-init saas saas-acceptance saas78-demo saas78-panels pilot-sample pilot-collect pilot-build pilot-summary check-cross-ecosystem check-cross-ecosystem-offline cross-review-prepare cross-review-score review-repository review-fix review-omissions review-cross validation-prepare validation-prepare-offline validation-review validation-score release clean-release release-manifest scan-deps container-release scan-container clean
 
 setup:
 	uv run --no-sync python -c 'import shutil,sysconfig; from pathlib import Path; shutil.rmtree(Path(sysconfig.get_path("purelib")) / "observatory", ignore_errors=True)'
@@ -59,8 +60,35 @@ pilot-build:
 pilot-summary:
 	uv run --no-sync python scripts/summarize_pilot.py
 
+check-cross-ecosystem:
+	uv run --no-sync python -m scripts.check_cross_ecosystem_advisories
+
+check-cross-ecosystem-offline:
+	uv run --no-sync python -m scripts.check_cross_ecosystem_advisories --registry-manifest data/raw/pilot-registry/manifest.json --registry-root data/raw/pilot-registry
+
+cross-review-prepare:
+	uv run --no-sync python -m scripts.prepare_cross_ecosystem_review
+
+cross-review-score:
+	uv run --no-sync python -m scripts.prepare_cross_ecosystem_review --score-only
+
+review-repository:
+	uv run --no-sync obs review repository --reviewer-id $(REVIEWER_ID)
+
+review-fix:
+	uv run --no-sync obs review fix-mapping --reviewer-id $(REVIEWER_ID)
+
+review-omissions:
+	uv run --no-sync obs review fix-omission --reviewer-id $(REVIEWER_ID)
+
+review-cross:
+	uv run --no-sync obs review cross-ecosystem --reviewer-id $(REVIEWER_ID)
+
 validation-prepare:
 	uv run --no-sync python scripts/prepare_manual_validation.py
+
+validation-prepare-offline:
+	uv run --no-sync python scripts/prepare_manual_validation.py --offline
 
 validation-review:
 	uv run --no-sync python scripts/review_fix_mappings.py
@@ -77,6 +105,9 @@ progress:
 
 progress-saas:
 	uv run --no-sync python scripts/check_progress.py roadmap-saas.yaml
+
+progress-saas78:
+	uv run --no-sync python scripts/check_progress.py roadmap-saas78.yaml
 
 reproduce:
 	uv run --no-sync obs build --config configs/django-vertical-slice.yaml
@@ -97,6 +128,12 @@ saas:
 
 saas-acceptance:
 	uv run --no-sync python scripts/saas_acceptance.py
+
+saas78-demo:
+	uv run --no-sync python scripts/saas_backup_recovery.py
+
+saas78-panels:
+	uv run --no-sync python scripts/saas78_panels.py --screenshots
 
 release: clean-release
 	mkdir -p dist

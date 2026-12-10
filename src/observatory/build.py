@@ -27,6 +27,7 @@ from observatory.metrics.maintenance import (
 from observatory.metrics.remediation import ReleaseCandidate, calculate_remediation
 from observatory.normalization.advisories import aliases_for, canonical_vulnerability_id
 from observatory.normalization.packages import normalize_purl, purl_from_ecosystem
+from observatory.normalization.repositories import requires_repository_adjudication
 from observatory.schemas import (
     CommitRecord,
     DepsDevVersion,
@@ -86,6 +87,21 @@ def build_study(config: LoadedConfig) -> BuildResult:
     advisory_inputs, osv_entries = _load_advisories(entries, projects, config.raw_dir)
     releases, missing_release_entries = _load_releases(entries, config.raw_dir)
     git_histories, git_entries = _load_git(entries, config.raw_dir)
+    blocked_projects = {
+        project_id
+        for project_id, project in projects.items()
+        if requires_repository_adjudication(project.mapping_status)
+    }
+    git_histories = {
+        project_id: history
+        for project_id, history in git_histories.items()
+        if project_id not in blocked_projects
+    }
+    git_entries = {
+        project_id: entry
+        for project_id, entry in git_entries.items()
+        if project_id not in blocked_projects
+    }
 
     config.database.parent.mkdir(parents=True, exist_ok=True)
     temporary_database = config.database.parent / f".{config.database.name}.{uuid.uuid4().hex}.tmp"
@@ -603,12 +619,19 @@ def _insert_observations(
             continue
         git_entry = git_entries.get(project_id)
         if not git_entry:
+            adjudication_required = requires_repository_adjudication(project.mapping_status)
             _add_exclusion(
                 session,
                 "project_window",
                 f"{project_id}:{vulnerability_id}",
-                "git_history_unavailable",
-                "No Git history was collected for the project",
+                "ambiguous_repository_mapping"
+                if adjudication_required
+                else "git_history_unavailable",
+                (
+                    f"Repository mapping requires adjudication: {project.mapping_status}"
+                    if adjudication_required
+                    else "No Git history was collected for the project"
+                ),
                 items[0].entry.sha256,
             )
             continue

@@ -6,14 +6,20 @@ import hashlib
 import json
 import os
 import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from observatory.collectors.http import HttpClient
-from observatory.normalization.packages import normalize_purl
-from observatory.normalization.repositories import github_repository
+from observatory.normalization.packages import normalize_purl, package_name
+from observatory.normalization.repositories import (
+    RepositoryResolution,
+    github_repository,
+    pypi_metadata_url,
+    resolve_repository,
+)
 from observatory.schemas import GitHubAdvisory
 
 API_URL = "https://api.github.com/advisories"
@@ -80,7 +86,12 @@ def rank_frame(frame: list[FrameEntry], seed: int) -> list[FrameEntry]:
     return sorted(ranked, key=lambda entry: entry.rank)
 
 
-def write_sample(entries: list[FrameEntry], path: Path, seed: int) -> None:
+def write_sample(
+    entries: list[FrameEntry],
+    path: Path,
+    seed: int,
+    resolutions: dict[str, RepositoryResolution] | None = None,
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     used_ids: set[str] = set()
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -104,20 +115,89 @@ def write_sample(entries: list[FrameEntry], path: Path, seed: int) -> None:
             if project_id in used_ids:
                 project_id = f"{base_id}-{entry.rank[:8]}"
             used_ids.add(project_id)
+            resolution = resolutions.get(entry.package_purl) if resolutions else None
+            notes = [
+                f"deterministic_hash_seed={seed}",
+                f"rank_position={position}",
+                f"advisories={entry.advisory_count}",
+                f"ghsa_candidate={entry.repository_url}",
+            ]
+            if resolution:
+                notes.append(
+                    "registry_candidates=" + ";".join(resolution.registry_candidates)
+                    if resolution.registry_candidates
+                    else "registry_candidates="
+                )
             writer.writerow(
                 {
                     "project_id": project_id,
                     "package_purl": entry.package_purl,
-                    "repository_url": entry.repository_url,
-                    "role": "research_pilot",
-                    "mapping_method": "ghsa_source_code_location",
-                    "mapping_status": "needs_validation",
-                    "notes": (
-                        f"deterministic_hash_seed={seed};rank_position={position};"
-                        f"advisories={entry.advisory_count}"
+                    "repository_url": (
+                        resolution.repository_url
+                        if resolution and resolution.repository_url
+                        else entry.repository_url
                     ),
+                    "role": "research_pilot",
+                    "mapping_method": (
+                        resolution.mapping_method if resolution else "ghsa_source_code_location"
+                    ),
+                    "mapping_status": (
+                        resolution.mapping_status if resolution else "needs_validation"
+                    ),
+                    "notes": ";".join(notes),
                 }
             )
+
+
+def resolution_document(resolution: RepositoryResolution) -> dict[str, Any]:
+    return {
+        "package_purl": resolution.package_purl,
+        "ghsa_candidate_repository_url": resolution.ghsa_candidate,
+        "registry_repository_urls": list(resolution.registry_candidates),
+        "resolved_repository_url": resolution.repository_url,
+        "automatic_assessment": resolution.assessment,
+        "mapping_method": resolution.mapping_method,
+        "mapping_status": resolution.mapping_status,
+        "git_collection_allowed": resolution.allows_git_collection,
+        "notes": resolution.notes,
+    }
+
+
+def write_resolution_report(
+    entries: list[FrameEntry],
+    path: Path,
+    seed: int,
+    resolutions: dict[str, RepositoryResolution],
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "seed": seed,
+                "scope": (
+                    "Affected packages are identified from advisory vulnerabilities; "
+                    "repository resolution compares independent registry evidence. "
+                    "No human verification is implied."
+                ),
+                "assessment_counts": dict(
+                    sorted(Counter(value.assessment for value in resolutions.values()).items())
+                ),
+                "entries": [
+                    {
+                        "rank": entry.rank,
+                        "advisory_count": entry.advisory_count,
+                        **resolution_document(resolutions[entry.package_purl]),
+                    }
+                    for entry in entries
+                ],
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
 
 def write_frame_metadata(
@@ -128,10 +208,11 @@ def write_frame_metadata(
     start: datetime,
     end: datetime,
     raw_manifest: str | None,
+    resolutions: dict[str, RepositoryResolution] | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     document = {
-        "schema_version": 1,
+        "schema_version": 2 if resolutions else 1,
         "generated_at": datetime.now(UTC).isoformat(),
         "source": API_URL,
         "observation_start": start.isoformat(),
@@ -144,16 +225,91 @@ def write_frame_metadata(
             {
                 "package_purl": entry.package_purl,
                 "repository_url": entry.repository_url,
+                "repository_url_provenance": "ghsa_source_code_location_candidate",
                 "advisory_ids": entry.advisory_ids,
                 "advisory_count": entry.advisory_count,
                 "first_published_at": entry.first_published_at,
                 "last_published_at": entry.last_published_at,
                 "rank": entry.rank,
+                "repository_resolution": (
+                    resolution_document(resolutions[entry.package_purl])
+                    if resolutions and entry.package_purl in resolutions
+                    else None
+                ),
             }
             for entry in entries
         ],
     }
     path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def resolve_frame(
+    entries: list[FrameEntry],
+    registry_metadata: dict[str, dict[str, Any]],
+) -> dict[str, RepositoryResolution]:
+    return {
+        entry.package_purl: resolve_repository(
+            entry.package_purl,
+            entry.repository_url,
+            registry_metadata.get(entry.package_purl, {}),
+        )
+        for entry in entries
+    }
+
+
+def fetch_registry_metadata(entries: list[FrameEntry], raw_dir: Path) -> dict[str, dict[str, Any]]:
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    documents: dict[str, dict[str, Any]] = {}
+    manifest_entries = []
+    with HttpClient(timeout_seconds=20, retry_attempts=3) as client:
+        for entry in entries:
+            url = pypi_metadata_url(entry.package_purl)
+            result = client.get(url, allowed_statuses=(200, 404))
+            digest = hashlib.sha256(result.content).hexdigest()
+            path = raw_dir / f"{package_name(entry.package_purl)}-{digest[:12]}.json"
+            if not path.exists():
+                path.write_bytes(result.content)
+            documents[entry.package_purl] = (
+                result.data if result.status_code == 200 and isinstance(result.data, dict) else {}
+            )
+            manifest_entries.append(
+                {
+                    "package_purl": entry.package_purl,
+                    "url": url,
+                    "http_status": result.status_code,
+                    "sha256": digest,
+                    "path": path.name,
+                }
+            )
+    (raw_dir / "manifest.json").write_text(
+        json.dumps({"schema_version": 1, "entries": manifest_entries}, indent=2, sort_keys=True)
+        + "\n",
+        encoding="utf-8",
+    )
+    return documents
+
+
+def load_registry_metadata(
+    entries: list[FrameEntry], manifest_path: Path, raw_root: Path
+) -> dict[str, dict[str, Any]]:
+    document = json.loads(manifest_path.read_text(encoding="utf-8"))
+    saved_by_url = {entry["url"]: entry for entry in document["entries"]}
+    documents = {}
+    for entry in entries:
+        url = pypi_metadata_url(entry.package_purl)
+        saved = saved_by_url.get(url)
+        if saved is None:
+            raise ValueError(f"Registry manifest has no entry for {entry.package_purl}")
+        if Path(saved["path"]).name != saved["path"]:
+            raise ValueError(f"Unsafe registry metadata path: {saved['path']}")
+        path = raw_root / saved["path"]
+        content = path.read_bytes()
+        digest = hashlib.sha256(content).hexdigest()
+        if digest != saved["sha256"]:
+            raise ValueError(f"Registry metadata hash mismatch: {path}")
+        payload = json.loads(content) if saved["http_status"] == 200 else {}
+        documents[entry.package_purl] = payload if isinstance(payload, dict) else {}
+    return documents
 
 
 def fetch_advisories(
@@ -223,6 +379,14 @@ def main(argv: list[str] | None = None) -> int:
         "--frame", type=Path, default=Path("data/processed/pilot-sampling-frame.json")
     )
     parser.add_argument("--raw-dir", type=Path, default=Path("data/raw/pilot-sampling"))
+    parser.add_argument("--registry-dir", type=Path, default=Path("data/raw/pilot-registry"))
+    parser.add_argument("--registry-manifest", type=Path)
+    parser.add_argument("--registry-root", type=Path)
+    parser.add_argument(
+        "--resolutions",
+        type=Path,
+        default=Path("data/processed/pilot-repository-resolutions.json"),
+    )
     args = parser.parse_args(argv)
     start = datetime.fromisoformat(args.start.replace("Z", "+00:00"))
     end = datetime.fromisoformat(args.end_exclusive.replace("Z", "+00:00"))
@@ -235,7 +399,16 @@ def main(argv: list[str] | None = None) -> int:
         advisories, raw_manifest = fetch_advisories(args.raw_dir, start, end)
     ranked = rank_frame(build_frame(advisories), args.seed)
     selected = ranked[: args.sample_size]
-    write_sample(selected, args.sample, args.seed)
+    if args.registry_manifest:
+        registry_metadata = load_registry_metadata(
+            selected,
+            args.registry_manifest,
+            args.registry_root or args.registry_manifest.parent / "raw",
+        )
+    else:
+        registry_metadata = fetch_registry_metadata(selected, args.registry_dir)
+    resolutions = resolve_frame(selected, registry_metadata)
+    write_sample(selected, args.sample, args.seed, resolutions)
     write_frame_metadata(
         ranked,
         args.frame,
@@ -243,11 +416,18 @@ def main(argv: list[str] | None = None) -> int:
         start=start,
         end=end,
         raw_manifest=raw_manifest,
+        resolutions=resolutions,
     )
+    write_resolution_report(selected, args.resolutions, args.seed, resolutions)
     print(f"Eligible package/repository pairs: {len(ranked)}")
     print(f"Selected pilot projects: {len(selected)}")
     for entry in selected:
-        print(f"- {entry.package_purl} -> {entry.repository_url}")
+        resolution = resolutions[entry.package_purl]
+        print(
+            f"- {entry.package_purl}: GHSA={entry.repository_url}; "
+            f"resolved={resolution.repository_url}; assessment={resolution.assessment}"
+        )
+    print(f"Repository resolutions: {args.resolutions}")
     return 0
 
 

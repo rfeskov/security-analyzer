@@ -1,0 +1,32 @@
+{
+  "schema_version": "saas-recovery-results-v1",
+  "all_checks_passed": true,
+  "snapshot_at": "2026-12-10T08:06:20.191671+00:00",
+  "backup_completed_at": "2026-12-10T08:06:20.195813+00:00",
+  "failure_started_at": "2026-12-10T08:06:20.761708+00:00",
+  "failure_unavailable_verified_at": "2026-12-10T08:06:23.637660+00:00",
+  "restore_completed_at": "2026-12-10T08:06:25.783147+00:00",
+  "read_verified_at": "2026-12-10T08:06:28.029438+00:00",
+  "recovery_verified_at": "2026-12-10T08:06:28.046103+00:00",
+  "recovery_time_seconds": 7.284,
+  "data_loss_window_seconds": 0.57,
+  "rto_target_seconds": 300,
+  "rpo_target_seconds": 300,
+  "rto_met": true,
+  "rpo_met": true,
+  "records_before_backup": 5,
+  "records_before_failure": 7,
+  "records_unavailable_after_failure": 7,
+  "original_records_recovered": 5,
+  "recovered_content_matches": true,
+  "actual_lost_records": 2,
+  "lost_record_ids": [
+    "cb943224f3c44935b62019d3ab4e22d9",
+    "d106bea55b4b436c857b6b0e3a526a65"
+  ],
+  "new_record_write_verified": true,
+  "new_record_id": "ac0a51a982c841df8976ebd669d57bd3",
+  "backup_sha256": "e07093c1b4ddafc3788c23af5b2941b9dac9303ba1c587b298a1d3da3db77974",
+  "backup_location": "artifacts/saas78/backup/saas-snapshot.sqlite",
+  "working_volume_removed": "cc-pw78_saas-data"
+}

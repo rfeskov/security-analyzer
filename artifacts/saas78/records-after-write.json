@@ -1,0 +1,47 @@
+{
+  "captured_at": "2026-12-10T08:06:28.046103+00:00",
+  "created_record": {
+    "created_at": "2026-12-10T08:06:28.032956Z",
+    "id": "ac0a51a982c841df8976ebd669d57bd3",
+    "name": "lab78-after-recovery-08"
+  },
+  "read_back_record": {
+    "created_at": "2026-12-10T08:06:28.032956Z",
+    "id": "ac0a51a982c841df8976ebd669d57bd3",
+    "name": "lab78-after-recovery-08"
+  },
+  "write_and_read_verified": true,
+  "count": 6,
+  "records": [
+    {
+      "created_at": "2026-12-10T08:06:18.876646Z",
+      "id": "e398c49ef76c47db9d9d20098e66e350",
+      "name": "lab78-before-01"
+    },
+    {
+      "created_at": "2026-12-10T08:06:18.887999Z",
+      "id": "681ac873eaa2466fa5c275e833a67a17",
+      "name": "lab78-before-02"
+    },
+    {
+      "created_at": "2026-12-10T08:06:18.893001Z",
+      "id": "948f5bfd6601499e9fc42a797d67805d",
+      "name": "lab78-before-03"
+    },
+    {
+      "created_at": "2026-12-10T08:06:18.897853Z",
+      "id": "44af7debf82042a39683bc576d887bdc",
+      "name": "lab78-before-04"
+    },
+    {
+      "created_at": "2026-12-10T08:06:18.902691Z",
+      "id": "627f33dc40f040f2b99e8228591e09ba",
+      "name": "lab78-before-05"
+    },
+    {
+      "created_at": "2026-12-10T08:06:28.032956Z",
+      "id": "ac0a51a982c841df8976ebd669d57bd3",
+      "name": "lab78-after-recovery-08"
+    }
+  ]
+}

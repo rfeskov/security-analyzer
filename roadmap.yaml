@@ -288,23 +288,51 @@ milestones:
 
   - id: manual_validation
     title: Ручная validation sample и качество mappings
-    status: pending
+    status: in_progress
     depends_on: [pilot]
     evidence:
+      - scripts/build_pilot_sample.py
+      - scripts/check_cross_ecosystem_advisories.py
+      - scripts/prepare_cross_ecosystem_review.py
       - scripts/prepare_manual_validation.py
       - scripts/score_manual_validation.py
       - src/observatory/normalization/repositories.py
+      - src/observatory/collectors/pipeline.py
+      - src/observatory/build.py
+      - src/observatory/review/app.py
+      - src/observatory/review/app.tcss
+      - src/observatory/review/workbooks.py
+      - src/observatory/review/rules.py
       - tests/unit/test_manual_validation.py
+      - tests/unit/test_pilot_sample.py
+      - tests/unit/test_cross_ecosystem.py
+      - tests/unit/test_cross_ecosystem_review.py
+      - tests/e2e/test_collectors.py
+      - tests/integration/test_fix_mapping_review.py
+      - tests/tui/test_review_workbench.py
       - docs/validation-protocol.md
+      - docs/research-protocol.md
+      - docs/data-dictionary.md
+      - docs/human-review-guide.md
       - docs/validation-report.md
       - docs/current-status.md
     runtime_evidence:
       - data/pilot/validation/repository-review.csv
       - data/pilot/validation/fix-mapping-review.csv
       - data/pilot/validation/omission-review.csv
+      - data/pilot/validation/fix-omission-review.csv
+      - data/pilot/validation/review-metadata.json
       - data/pilot/validation/validation-sample.json
       - data/pilot/validation/quality-report.json
       - data/pilot/validation/repository-metadata-manifest.json
+      - data/reports/paramiko-repository-resolution.json
+      - data/reports/paramiko-study/reports/profile.json
+      - data/reports/paramiko-study/reports/validation.json
+      - data/reports/cross-ecosystem-repository-resolutions.json
+      - data/raw/pilot-registry/manifest.json
+      - data/pilot/validation/cross-ecosystem-review.csv
+      - data/pilot/validation/cross-ecosystem-review-sample.json
+      - data/pilot/validation/cross-ecosystem-quality.json
 
   - id: dependency_graph
     title: Dependency graph и vulnerable paths

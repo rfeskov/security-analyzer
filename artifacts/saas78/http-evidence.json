@@ -1,0 +1,462 @@
+[
+  {
+    "captured_at": "2026-12-10T08:06:18.884058+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-before-01"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:18.876646Z",
+      "id": "e398c49ef76c47db9d9d20098e66e350",
+      "name": "lab78-before-01"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:18.892251+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-before-02"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:18.887999Z",
+      "id": "681ac873eaa2466fa5c275e833a67a17",
+      "name": "lab78-before-02"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:18.897152+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-before-03"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:18.893001Z",
+      "id": "948f5bfd6601499e9fc42a797d67805d",
+      "name": "lab78-before-03"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:18.902455+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-before-04"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:18.897853Z",
+      "id": "44af7debf82042a39683bc576d887bdc",
+      "name": "lab78-before-04"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:18.906795+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-before-05"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:18.902691Z",
+      "id": "627f33dc40f040f2b99e8228591e09ba",
+      "name": "lab78-before-05"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:18.911437+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects",
+    "request": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [
+      {
+        "created_at": "2026-12-10T08:06:18.876646Z",
+        "id": "e398c49ef76c47db9d9d20098e66e350",
+        "name": "lab78-before-01"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.887999Z",
+        "id": "681ac873eaa2466fa5c275e833a67a17",
+        "name": "lab78-before-02"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.893001Z",
+        "id": "948f5bfd6601499e9fc42a797d67805d",
+        "name": "lab78-before-03"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.897853Z",
+        "id": "44af7debf82042a39683bc576d887bdc",
+        "name": "lab78-before-04"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.902691Z",
+        "id": "627f33dc40f040f2b99e8228591e09ba",
+        "name": "lab78-before-05"
+      }
+    ],
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:20.752529+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-after-06"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:20.746849Z",
+      "id": "cb943224f3c44935b62019d3ab4e22d9",
+      "name": "lab78-after-06"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:20.757957+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-after-07"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:20.753407Z",
+      "id": "d106bea55b4b436c857b6b0e3a526a65",
+      "name": "lab78-after-07"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:20.760996+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects",
+    "request": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [
+      {
+        "created_at": "2026-12-10T08:06:18.876646Z",
+        "id": "e398c49ef76c47db9d9d20098e66e350",
+        "name": "lab78-before-01"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.887999Z",
+        "id": "681ac873eaa2466fa5c275e833a67a17",
+        "name": "lab78-before-02"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.893001Z",
+        "id": "948f5bfd6601499e9fc42a797d67805d",
+        "name": "lab78-before-03"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.897853Z",
+        "id": "44af7debf82042a39683bc576d887bdc",
+        "name": "lab78-before-04"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.902691Z",
+        "id": "627f33dc40f040f2b99e8228591e09ba",
+        "name": "lab78-before-05"
+      },
+      {
+        "created_at": "2026-12-10T08:06:20.746849Z",
+        "id": "cb943224f3c44935b62019d3ab4e22d9",
+        "name": "lab78-after-06"
+      },
+      {
+        "created_at": "2026-12-10T08:06:20.753407Z",
+        "id": "d106bea55b4b436c857b6b0e3a526a65",
+        "name": "lab78-after-07"
+      }
+    ],
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.613806+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects",
+    "request": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [],
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.618523+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/e398c49ef76c47db9d9d20098e66e350",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.622090+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/681ac873eaa2466fa5c275e833a67a17",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.625215+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/948f5bfd6601499e9fc42a797d67805d",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.628383+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/44af7debf82042a39683bc576d887bdc",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.631584+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/627f33dc40f040f2b99e8228591e09ba",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.634740+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/cb943224f3c44935b62019d3ab4e22d9",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:23.637648+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/d106bea55b4b436c857b6b0e3a526a65",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:28.021975+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects",
+    "request": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [
+      {
+        "created_at": "2026-12-10T08:06:18.876646Z",
+        "id": "e398c49ef76c47db9d9d20098e66e350",
+        "name": "lab78-before-01"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.887999Z",
+        "id": "681ac873eaa2466fa5c275e833a67a17",
+        "name": "lab78-before-02"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.893001Z",
+        "id": "948f5bfd6601499e9fc42a797d67805d",
+        "name": "lab78-before-03"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.897853Z",
+        "id": "44af7debf82042a39683bc576d887bdc",
+        "name": "lab78-before-04"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.902691Z",
+        "id": "627f33dc40f040f2b99e8228591e09ba",
+        "name": "lab78-before-05"
+      }
+    ],
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:28.026361+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/cb943224f3c44935b62019d3ab4e22d9",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:28.029429+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/d106bea55b4b436c857b6b0e3a526a65",
+    "request": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "response": {
+      "detail": {
+        "code": "not_found"
+      }
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:28.039494+00:00",
+    "tenant": "tenant-a",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "request": {
+      "name": "lab78-after-recovery-08"
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "response": {
+      "created_at": "2026-12-10T08:06:28.032956Z",
+      "id": "ac0a51a982c841df8976ebd669d57bd3",
+      "name": "lab78-after-recovery-08"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:28.042888+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects/ac0a51a982c841df8976ebd669d57bd3",
+    "request": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": {
+      "created_at": "2026-12-10T08:06:28.032956Z",
+      "id": "ac0a51a982c841df8976ebd669d57bd3",
+      "name": "lab78-after-recovery-08"
+    },
+    "authorization_header_recorded": false
+  },
+  {
+    "captured_at": "2026-12-10T08:06:28.046046+00:00",
+    "tenant": "tenant-a",
+    "method": "GET",
+    "path": "/api/v1/projects",
+    "request": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "response": [
+      {
+        "created_at": "2026-12-10T08:06:18.876646Z",
+        "id": "e398c49ef76c47db9d9d20098e66e350",
+        "name": "lab78-before-01"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.887999Z",
+        "id": "681ac873eaa2466fa5c275e833a67a17",
+        "name": "lab78-before-02"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.893001Z",
+        "id": "948f5bfd6601499e9fc42a797d67805d",
+        "name": "lab78-before-03"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.897853Z",
+        "id": "44af7debf82042a39683bc576d887bdc",
+        "name": "lab78-before-04"
+      },
+      {
+        "created_at": "2026-12-10T08:06:18.902691Z",
+        "id": "627f33dc40f040f2b99e8228591e09ba",
+        "name": "lab78-before-05"
+      },
+      {
+        "created_at": "2026-12-10T08:06:28.032956Z",
+        "id": "ac0a51a982c841df8976ebd669d57bd3",
+        "name": "lab78-after-recovery-08"
+      }
+    ],
+    "authorization_header_recorded": false
+  }
+]

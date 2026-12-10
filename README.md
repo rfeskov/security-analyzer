@@ -222,6 +222,53 @@ make saas-acceptance
 
 Design: `docs/saas-design.md`; технический план: `docs/saas-plan.md`; [фактические container acceptance results](docs/saas-acceptance-results.md); статусы: `make progress-saas`. Репозиторий для сдачи: [github.com/rfeskov/security-analyzer](https://github.com/rfeskov/security-analyzer).
 
+## Practical Works 7–8 — SaaS Backup and Recovery
+
+Эксперимент использует отдельный Docker Compose project `cc-pw78`, поэтому не удаляет данные Practical Works 5–6. Customer records хранятся в `/app/data/saas.sqlite`; отдельного customer file storage нет. Backup копируется на host в `artifacts/saas78/backup`, вне рабочего Docker volume.
+
+```bash
+# Установить locked dependencies и собрать локальный пакет
+make setup
+
+# Полный реальный Docker experiment: 5 → backup → 7 → failure → empty → restore → 5 → new write
+make saas78-demo
+
+# Заново создать HTML panels и все пять PNG screenshots из сохранённого evidence
+make saas78-panels
+
+# Остановить dedicated demo, сохранив его данные и evidence
+docker compose --project-name cc-pw78 -f compose.saas.yaml stop
+```
+
+`make saas78-demo` пересоздаёт **только** dedicated `cc-pw78` environment и generated `artifacts/saas78`. Он создаёт projects `lab78-before-01`…`05`, делает consistent SQLite backup, создаёт `lab78-after-06`…`07`, проверяет семь records, удаляет рабочий volume, проверяет empty list/`404`, восстанавливает backup в clean volume и проверяет точное содержимое пяти original records. После restore создаётся и читается `lab78-after-recovery-08`.
+
+Предустановленные цели: RTO 300 секунд, RPO 300 секунд. Actual recovery time, data loss window, два потерянных post-backup records и результаты сравнения с целями записываются в `artifacts/saas78/recovery-results.json`. Полные API outputs находятся в `artifacts/saas78`; combined report — `docs/saas-backup-recovery-report.md`.
+
+Для полного удаления только dedicated Docker environment:
+
+```bash
+docker compose --project-name cc-pw78 -f compose.saas.yaml down --volumes
+```
+
+### Administrative backup/restore CLI
+
+Backup использует SQLite online backup API, а не копирование live database. Restore требует остановленного application и явного `--replace` для существующей БД.
+
+```bash
+# Создать новый backup и manifest с timestamp/SHA-256
+uv run --no-sync obs saas-backup \
+  --database data/saas/saas.sqlite \
+  --output data/saas/backups/saas-snapshot.sqlite
+
+# Восстановить из проверенного backup после остановки приложения
+uv run --no-sync obs saas-restore \
+  --backup data/saas/backups/saas-snapshot.sqlite \
+  --database data/saas/saas.sqlite \
+  --replace
+```
+
+Offline tests: `uv run --no-sync pytest tests/saas/test_backup.py -q`. Проверка roadmap: `make progress-saas78`.
+
 ## Release artifacts
 
 ```bash
@@ -245,19 +292,42 @@ make scan-container
 make pilot-sample   # скачивает GHSA frame и создаёт 15-project CSV
 make pilot-collect  # возобновляемый сбор в data/pilot
 make pilot-build    # build/validate/report из pilot raw snapshot
+
+make check-cross-ecosystem         # все cross-ecosystem advisories + live PyPI metadata
+make check-cross-ecosystem-offline # повтор из saved registry snapshots
+make cross-review-prepare          # 16-row human review workbook для conflict pairs
+make cross-review-score            # отдельный quality report этой заготовки
 ```
 
-Выбранные package/repository mappings остаются `needs_validation` до ручной проверки. Методология: `docs/research-protocol.md`.
+Выбранные package/repository mappings остаются `needs_validation` до ручной проверки. `make pilot-sample` отдельно определяет affected packages и разрешает repository candidates через PyPI metadata. Resolution report сохраняется в `data/processed/pilot-repository-resolutions.json`; отдельный cross-ecosystem batch — в `data/reports/cross-ecosystem-repository-resolutions.json`. При `registry_disagreement` или `ambiguous_repository_mapping` Git collection пропускается, а build исключает maintenance windows и commits даже при наличии legacy Git history; remediation observations сохраняются. Методология: `docs/research-protocol.md`.
 
 ## Manual validation
 
 ```bash
 make validation-prepare # обновляет workbooks, сохраняя существующие labels
+make validation-prepare-offline # то же из hash-checked saved PyPI metadata, без сети
 make validation-review  # consistency review только для unlabeled rows
-make validation-score   # precision, coverage и scoped enumeration recall
+make validation-score   # precision, coverage, enumeration и upstream fix-mapping recall
 ```
 
-Review workbooks находятся в `data/pilot/validation`. Agent-assisted labels являются preliminary; независимое человеческое подтверждение и fix-mapping omission audit остаются обязательными. См. `docs/validation-protocol.md`.
+Review workbooks находятся в `data/pilot/validation`. `fix-omission-review.csv` охватывает все eligible observations и измеряет version-level fix-mapping recall по независимому upstream audit; `review-metadata.json` фиксирует independence и adjudication. Agent-assisted labels являются preliminary и не открывают completion gate. Поля и формулы описаны в `docs/validation-protocol.md`. **Пошаговый гид для независимого reviewer:** [Independent Human Review Guide](docs/human-review-guide.md).
+
+Дополнительно `cross-ecosystem-review.csv` содержит 16 cross-ecosystem conflict pairs с `confirmed_repository_url`, evidence leads и raw hashes. Его `cross-ecosystem-quality.json` является отдельным review report и не изменяет основной `manual_validation` completion gate.
+
+Readiness разделён на `ready_for_completion` (все decided и exhaustive audit) и `ready_with_limitations` (все planned rows проверены человеком, включая документированные `uncertain`, с complete evidence/search scope и metadata). Limited readiness разрешает только exploratory analysis с sensitivity analysis; strict completion и recall при неполном audit не подменяются.
+
+### Local review workbench
+
+Вместо ручного редактирования CSV можно использовать локальный Textual workbench (без сети):
+
+```bash
+make review-repository REVIEWER_ID=reviewer-01
+make review-fix REVIEWER_ID=reviewer-01
+make review-omissions REVIEWER_ID=reviewer-01
+make review-cross REVIEWER_ID=reviewer-01
+```
+
+По умолчанию показаны pending/uncertain и preliminary agent rows, требующие независимой проверки. `Ctrl+S` сохраняет текущее решение атомарно, `n` переходит к следующей pending row, `o` открывает лучшее human-readable evidence URL (конкретные upstream pages приоритетнее raw API JSON), `q` выходит (дважды при несохранённых drafts). Workbench не выбирает labels за reviewer, проверяет обязательные поля и version/repository consistency, а reviewer independence/adjudication в `review-metadata.json` заполняется отдельно.
 
 ## Принципы реализации
 

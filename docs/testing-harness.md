@@ -202,7 +202,7 @@ CI устанавливает Chromium через `playwright install --with-dep
 
 ## TUI harness
 
-`make test-tui` запускает Textual Pilot tests на synthetic snapshot. Проверяются project/vulnerability navigation, evidence focus, search, Validation, snapshot switching, CSV export, narrow terminal и отсутствие network calls у LocalReportRepository.
+`make test-tui` запускает Textual Pilot tests на synthetic snapshot. Проверяются project/vulnerability navigation, evidence focus, search, Validation, snapshot switching, CSV export, narrow terminal и отсутствие network calls у LocalReportRepository. `tests/tui/test_review_workbench.py` дополнительно проверяет сохранение только текущей review row, обязательные поля, atomic CSV update и отсутствие сети у review workbench. `tests/unit/test_manual_validation.py` и `tests/unit/test_cross_ecosystem_review.py` проверяют различие strict `ready_for_completion` и limited `ready_with_limitations`: `uncertain` допускается только с полным human review/evidence/search scope и complete metadata, при этом strict completion остаётся `false`.
 
 `make tui` открывает реальный Django snapshot локально и не требует запущенного Web/API server.
 

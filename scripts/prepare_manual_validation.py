@@ -5,14 +5,15 @@ import csv
 import hashlib
 import json
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import urlsplit
 
 from observatory.collectors.http import HttpClient
 from observatory.config import LoadedConfig, load_config
 from observatory.normalization.packages import package_name
-from observatory.normalization.repositories import github_repository
+from observatory.normalization.repositories import pypi_metadata_url, resolve_repository
 from observatory.storage.database import session_scope
 from observatory.storage.models import (
     AffectedRange,
@@ -22,7 +23,7 @@ from observatory.storage.models import (
     Release,
     Vulnerability,
 )
-from observatory.storage.raw import latest_snapshot
+from observatory.storage.raw import RawEntry, latest_snapshot, sanitize_url
 
 REVIEW_FIELDS = [
     "reviewer_id",
@@ -34,16 +35,26 @@ REVIEW_FIELDS = [
     "validated_at",
 ]
 LABELS = ["correct", "incorrect", "uncertain", "not_applicable"]
+UPSTREAM_REVIEW_FIELDS = [
+    "upstream_fixed_versions",
+    "upstream_search_scope",
+    *REVIEW_FIELDS,
+]
 
 
-def write_review_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+def write_review_csv(
+    path: Path,
+    rows: list[dict[str, Any]],
+    review_fields: list[str] | None = None,
+) -> None:
     existing: dict[str, dict[str, str]] = {}
     if path.exists():
         with path.open(newline="", encoding="utf-8") as handle:
             existing = {row["review_id"]: row for row in csv.DictReader(handle)}
+    preserved_fields = review_fields or REVIEW_FIELDS
     for row in rows:
         previous = existing.get(row["review_id"], {})
-        for field in REVIEW_FIELDS:
+        for field in preserved_fields:
             row[field] = previous.get(field, "")
     path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = list(rows[0]) if rows else ["review_id", *REVIEW_FIELDS]
@@ -53,40 +64,50 @@ def write_review_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
-def registry_repositories(metadata: dict[str, Any]) -> list[str]:
-    info = metadata.get("info") or {}
-    candidates = [info.get("home_page"), info.get("download_url")]
-    for label, value in (info.get("project_urls") or {}).items():
-        if label.casefold() not in {"sponsor", "sponsors", "donate", "donation", "funding"}:
-            candidates.append(value)
-    return sorted({repository for value in candidates if (repository := github_repository(value))})
-
-
 def prepare_repository_rows(
     config: LoadedConfig,
     raw_dir: Path,
+    offline: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     rows = []
     manifest_entries = []
+    saved_entries = {}
+    if offline:
+        manifest_path = raw_dir.parent / "repository-metadata-manifest.json"
+        document = json.loads(manifest_path.read_text(encoding="utf-8"))
+        saved_entries = {entry["project_id"]: entry for entry in document["entries"]}
     raw_dir.mkdir(parents=True, exist_ok=True)
-    with HttpClient(timeout_seconds=20, retry_attempts=3) as client:
+    with nullcontext() if offline else HttpClient(timeout_seconds=20, retry_attempts=3) as client:
         for project in config.sample:
             name = package_name(project.package_purl)
-            url = f"https://pypi.org/pypi/{quote(name, safe='')}/json"
-            result = client.get(url, allowed_statuses=(200, 404))
-            digest = hashlib.sha256(result.content).hexdigest()
-            path = raw_dir / f"{name}-{digest[:12]}.json"
-            path.write_bytes(result.content)
-            metadata = (
-                result.data if result.status_code == 200 and isinstance(result.data, dict) else {}
-            )
-            registry = registry_repositories(metadata)
-            if not registry:
-                assessment = "unknown"
-            elif project.repository_url in registry:
-                assessment = "match"
+            url = pypi_metadata_url(project.package_purl)
+            if client is None:
+                saved = saved_entries.get(project.project_id)
+                if saved is None:
+                    raise ValueError(
+                        f"No saved PyPI metadata for {project.project_id}; "
+                        "run without --offline first"
+                    )
+                if saved["url"] != url or Path(saved["path"]).name != saved["path"]:
+                    raise ValueError(f"Invalid saved PyPI metadata entry for {project.project_id}")
+                path = raw_dir / saved["path"]
+                content = path.read_bytes()
+                status_code = saved["http_status"]
+                digest = hashlib.sha256(content).hexdigest()
+                if digest != saved["sha256"]:
+                    raise ValueError(f"Saved PyPI metadata hash mismatch: {path}")
+                data = json.loads(content) if status_code == 200 else None
             else:
-                assessment = "registry_disagreement"
+                result = client.get(url, allowed_statuses=(200, 404))
+                content = result.content
+                status_code = result.status_code
+                data = result.data
+                digest = hashlib.sha256(content).hexdigest()
+                path = raw_dir / f"{name}-{digest[:12]}.json"
+                path.write_bytes(content)
+            metadata = data if status_code == 200 and isinstance(data, dict) else {}
+            resolution = resolve_repository(project.package_purl, project.repository_url, metadata)
+            registry = list(resolution.registry_candidates)
             rows.append(
                 {
                     "review_id": f"repository:{project.project_id}",
@@ -96,7 +117,10 @@ def prepare_repository_rows(
                     "ghsa_source_repository_url": project.repository_url,
                     "registry_repository_urls": ";".join(registry),
                     "pypi_metadata_url": url,
-                    "automatic_assessment": assessment,
+                    "automatic_assessment": resolution.assessment,
+                    "resolved_repository_url": resolution.repository_url or "",
+                    "mapping_status": resolution.mapping_status,
+                    "resolution_notes": resolution.notes,
                     "raw_object_sha256": digest,
                 }
             )
@@ -104,7 +128,7 @@ def prepare_repository_rows(
                 {
                     "project_id": project.project_id,
                     "url": url,
-                    "http_status": result.status_code,
+                    "http_status": status_code,
                     "sha256": digest,
                     "path": path.name,
                 }
@@ -118,6 +142,9 @@ def _observation_records(config: LoadedConfig) -> list[dict[str, Any]]:
         observations = session.query(FixObservation).order_by(FixObservation.id).all()
         for observation in observations:
             vulnerability = session.get(Vulnerability, observation.vulnerability_id)
+            project = session.get(Project, observation.project_id)
+            if project is None:
+                raise ValueError(f"Observation {observation.id} has no project")
             release = (
                 session.get(Release, observation.fixed_release_id)
                 if observation.fixed_release_id
@@ -127,7 +154,7 @@ def _observation_records(config: LoadedConfig) -> list[dict[str, Any]]:
                 session.query(AffectedRange)
                 .filter(
                     AffectedRange.vulnerability_id == observation.vulnerability_id,
-                    AffectedRange.package_purl == _project_package(session, observation.project_id),
+                    AffectedRange.package_purl == project.package_purl,
                 )
                 .all()
             )
@@ -145,6 +172,10 @@ def _observation_records(config: LoadedConfig) -> list[dict[str, Any]]:
             severity = ""
             if vulnerability and vulnerability.severity.get("ghsa"):
                 severity = vulnerability.severity["ghsa"][0].get("severity") or ""
+            vulnerability_aliases = {observation.vulnerability_id}
+            if vulnerability:
+                vulnerability_aliases.update(vulnerability.aliases)
+                vulnerability_aliases.add(vulnerability.canonical_source_id)
             records.append(
                 {
                     "review_id": f"fix:{observation.id}",
@@ -174,6 +205,9 @@ def _observation_records(config: LoadedConfig) -> list[dict[str, Any]]:
                     "mapping_method": observation.mapping_method,
                     "branch_count": len(fixed_versions),
                     "rank": hashlib.sha256(f"2026\0{observation.id}".encode()).hexdigest(),
+                    "_observation_end": observation.observation_end.isoformat(),
+                    "_repository_url": project.repository_url,
+                    "_vulnerability_aliases": sorted(vulnerability_aliases),
                 }
             )
     return records
@@ -226,6 +260,108 @@ def select_balanced(records: list[dict[str, Any]], target: int = 45) -> list[dic
     return sorted(output, key=lambda row: (row["project_id"], row["vulnerability_id"]))
 
 
+def _candidate_upstream_url(value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        return ""
+    url = sanitize_url(value.strip())
+    parts = urlsplit(url)
+    host = (parts.hostname or "").casefold()
+    if parts.scheme not in {"http", "https"} or not host or parts.username or parts.password:
+        return ""
+    if host in {
+        "api.deps.dev",
+        "deps.dev",
+        "api.github.com",
+        "api.osv.dev",
+        "osv.dev",
+        "nvd.nist.gov",
+        "cve.org",
+        "www.cve.org",
+        "cve.mitre.org",
+        "pypi.org",
+    }:
+        return ""
+    if host in {"github.com", "www.github.com"} and (
+        parts.path == "/advisories" or parts.path.startswith("/advisories/")
+    ):
+        return ""
+    return url
+
+
+def _upstream_references(
+    raw_entries: list[RawEntry], raw_root: Path
+) -> dict[tuple[str, str], set[str]]:
+    references: dict[tuple[str, str], set[str]] = defaultdict(set)
+
+    def add(project_id: str, aliases: set[str], urls: list[Any]) -> None:
+        candidates = {url for value in urls if (url := _candidate_upstream_url(value))}
+        for alias in aliases:
+            if alias:
+                references[(project_id, alias)].update(candidates)
+
+    for entry in raw_entries:
+        if entry.record_type not in {"ghsa_page", "osv_advisory"}:
+            continue
+        payload = json.loads((raw_root / entry.storage_path).read_text(encoding="utf-8"))
+        if entry.record_type == "ghsa_page":
+            advisories = payload if isinstance(payload, list) else []
+            for advisory in advisories:
+                aliases = {
+                    value
+                    for value in (advisory.get("ghsa_id"), advisory.get("cve_id"))
+                    if isinstance(value, str)
+                }
+                aliases.update(
+                    identifier["value"]
+                    for identifier in advisory.get("identifiers") or []
+                    if isinstance(identifier.get("value"), str)
+                )
+                add(entry.project_id, aliases, advisory.get("references") or [])
+            continue
+        if not isinstance(payload, dict):
+            continue
+        aliases = {value for value in [payload.get("id"), *(payload.get("aliases") or [])] if value}
+        urls: list[Any] = [
+            reference.get("url")
+            for reference in payload.get("references") or []
+            if isinstance(reference, dict)
+        ]
+        urls.extend(
+            version_range.get("repo")
+            for affected in payload.get("affected") or []
+            for version_range in affected.get("ranges") or []
+            if version_range.get("type") == "GIT"
+        )
+        add(entry.project_id, aliases, urls)
+    return references
+
+
+def upstream_omission_rows(
+    records: list[dict[str, Any]],
+    references: dict[tuple[str, str], set[str]],
+) -> list[dict[str, Any]]:
+    rows = []
+    for record in records:
+        candidates = {_candidate_upstream_url(record["_repository_url"])}
+        for alias in record["_vulnerability_aliases"]:
+            candidates.update(references.get((record["project_id"], alias), set()))
+        rows.append(
+            {
+                "review_id": f"fix-omission:{record['observation_id']}",
+                "observation_id": record["observation_id"],
+                "project_id": record["project_id"],
+                "vulnerability_id": record["vulnerability_id"],
+                "observation_end": record["_observation_end"],
+                "repository_url": record["_repository_url"],
+                "collected_fixed_versions": record["fixed_versions"],
+                "candidate_upstream_urls": ";".join(sorted(filter(None, candidates))),
+                "upstream_fixed_versions": "",
+                "upstream_search_scope": "",
+            }
+        )
+    return sorted(rows, key=lambda row: (row["project_id"], row["vulnerability_id"]))
+
+
 def omission_rows(config: LoadedConfig, raw_entries: list[Any]) -> list[dict[str, Any]]:
     frame_path = config.root / "data/processed/pilot-sampling-frame.json"
     frame = json.loads(frame_path.read_text())
@@ -273,34 +409,71 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Prepare reproducible manual validation workbooks")
     parser.add_argument("--config", type=Path, default=Path("configs/pypi-pilot-study.yaml"))
     parser.add_argument("--target", type=int, default=45)
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Reuse hash-checked saved PyPI metadata without network requests",
+    )
     args = parser.parse_args(argv)
     config = load_config(args.config)
     output = config.root / config.data.storage.validation_dir
-    repository, metadata_manifest = prepare_repository_rows(config, output / "raw")
+    repository, metadata_manifest = prepare_repository_rows(
+        config, output / "raw", offline=args.offline
+    )
     write_review_csv(output / "repository-review.csv", repository)
     (output / "repository-metadata-manifest.json").write_text(
         json.dumps(metadata_manifest, indent=2, sort_keys=True) + "\n"
     )
     records = _observation_records(config)
     selected = select_balanced(records, args.target)
-    write_review_csv(output / "fix-mapping-review.csv", selected)
+    public_selected = [
+        {key: value for key, value in row.items() if not key.startswith("_")} for row in selected
+    ]
+    write_review_csv(output / "fix-mapping-review.csv", public_selected)
     run_id, raw_entries = latest_snapshot(config.raw_dir, verify=False)
     omissions = omission_rows(config, raw_entries)
     write_review_csv(output / "omission-review.csv", omissions)
+    upstream = upstream_omission_rows(records, _upstream_references(raw_entries, config.raw_dir))
+    write_review_csv(
+        output / "fix-omission-review.csv",
+        upstream,
+        review_fields=UPSTREAM_REVIEW_FIELDS,
+    )
+    review_metadata_path = output / "review-metadata.json"
+    if not review_metadata_path.exists():
+        review_metadata_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "independent_reviewers": [],
+                    "adjudication_procedure": "",
+                    "disagreements": [],
+                    "adjudication_complete": False,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
     metadata = {
-        "schema_version": 1,
+        "schema_version": 2,
         "run_id": run_id,
         "seed": 2026,
         "eligible_observations": len(records),
         "selected_observations": len(selected),
+        "upstream_omission_observations": len(upstream),
         "repository_mappings": len(repository),
         "classification_counts": dict(Counter(row["classification"] for row in selected)),
         "project_counts": dict(Counter(row["project_id"] for row in selected)),
         "allowed_labels": LABELS,
         "review_fields": REVIEW_FIELDS,
+        "upstream_review_fields": UPSTREAM_REVIEW_FIELDS,
+        "review_metadata_file": "review-metadata.json",
         "label_preservation": "Existing review fields are preserved by review_id on regeneration",
         "recall_scope": (
-            "Omission workbook measures GHSA advisory enumeration, not fix-mapping recall"
+            "GHSA omission workbook measures advisory enumeration; exhaustive upstream "
+            "fix-omission workbook measures version-level fix-mapping recall"
         ),
     }
     (output / "validation-sample.json").write_text(
@@ -308,7 +481,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Repository mappings: {len(repository)}")
     print(f"Selected remediation observations: {len(selected)}")
-    print(f"Omission audits: {len(omissions)}")
+    print(f"GHSA omission audits: {len(omissions)}")
+    print(f"Upstream fix-omission audits: {len(upstream)}")
     return 0
 
 

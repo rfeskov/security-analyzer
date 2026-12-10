@@ -41,6 +41,11 @@ def collect(
         f"Snapshot {summary.run_id}: {summary.advisories} advisories, "
         f"{summary.releases} fixed release candidates"
     )
+    if summary.repository_exclusions:
+        typer.echo(
+            f"Git collection skipped for {summary.repository_exclusions} project(s) "
+            "pending repository adjudication"
+        )
 
 
 @app.command()
@@ -88,6 +93,29 @@ def report(
     )
 
 
+@app.command("review")
+def review_workbook(
+    workbook: Annotated[
+        str,
+        typer.Argument(help="repository, fix-mapping, fix-omission or cross-ecosystem"),
+    ],
+    directory: Annotated[
+        Path,
+        typer.Option("--directory", file_okay=False, help="Validation workbook directory"),
+    ] = Path("data/pilot/validation"),
+    reviewer_id: Annotated[
+        str,
+        typer.Option("--reviewer-id", help="Reviewer ID stored with each saved decision"),
+    ] = "reviewer-01",
+) -> None:
+    from observatory.review.app import run_review
+
+    try:
+        run_review(workbook, directory, reviewer_id)
+    except ObservatoryError as exc:
+        raise _fail(exc) from exc
+
+
 @app.command()
 def graph(
     package: Annotated[
@@ -133,6 +161,59 @@ def saas_init_command(
     initialize_saas(database)
     typer.echo(f"Initialized SaaS database: {database}")
     typer.echo("Synthetic tenants: tenant-a (Community) and tenant-b (Team)")
+
+
+@app.command("saas-backup")
+def saas_backup_command(
+    output: Annotated[
+        Path,
+        typer.Option("--output", dir_okay=False, help="New SQLite backup file"),
+    ],
+    database: Annotated[
+        Path,
+        typer.Option("--database", dir_okay=False, help="SaaS SQLite database path"),
+    ] = Path("data/saas/saas.sqlite"),
+    manifest: Annotated[
+        Path | None,
+        typer.Option("--manifest", dir_okay=False, help="Backup manifest path"),
+    ] = None,
+) -> None:
+    from observatory.saas.backup import create_backup
+
+    try:
+        result = create_backup(database, output, manifest)
+    except ObservatoryError as exc:
+        raise _fail(exc) from exc
+    typer.echo(f"Backup: {result.output}")
+    typer.echo(f"Manifest: {result.manifest}")
+    typer.echo(f"Snapshot: {result.snapshot_at}")
+    typer.echo(f"SHA-256: {result.sha256}")
+
+
+@app.command("saas-restore")
+def saas_restore_command(
+    backup: Annotated[
+        Path,
+        typer.Option("--backup", exists=True, dir_okay=False, help="SQLite backup file"),
+    ],
+    database: Annotated[
+        Path,
+        typer.Option("--database", dir_okay=False, help="SaaS SQLite database path"),
+    ] = Path("data/saas/saas.sqlite"),
+    replace: Annotated[
+        bool,
+        typer.Option("--replace", help="Replace an existing destination database"),
+    ] = False,
+) -> None:
+    from observatory.saas.backup import restore_backup
+
+    try:
+        result = restore_backup(backup, database, replace=replace)
+    except ObservatoryError as exc:
+        raise _fail(exc) from exc
+    typer.echo(f"Restored: {result.database}")
+    typer.echo(f"Restored at: {result.restored_at}")
+    typer.echo(f"SHA-256: {result.sha256}")
 
 
 @app.command("saas")

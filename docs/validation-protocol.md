@@ -17,6 +17,9 @@
 
 - Package purl соответствует ecosystem.
 - Repository URL нормализован.
+- Affected package и repository resolution разделены; GHSA `source_code_location` хранится как candidate/provenance.
+- `RepositoryResolver` возвращает `match`, `unknown`, `registry_disagreement` или `ambiguous`; пустой `resolved_repository_url` при конфликте означает intentional fail-closed, а не отсутствие registry candidate.
+- При `registry_disagreement` и `ambiguous_repository_mapping` Git collection пропускается, а build исключает maintenance windows и commits, включая legacy Git history; remediation observations сохраняются.
 - Происхождение package–repository mapping не потеряно.
 - Не подтверждённые registry metadata не отображаются как verified attestation.
 - Ambiguous mappings не разрешаются молча по названию.
@@ -100,24 +103,69 @@
 
 ## Реализованные pilot workbooks
 
+Практический пошаговый процесс для независимого reviewer: [Independent Human Review Guide](human-review-guide.md).
+
 ```bash
 make validation-prepare
+make validation-prepare-offline # повторение из saved PyPI metadata без сети
 make validation-score
 ```
+
+Offline режим не отправляет HTTP requests, но требует, чтобы saved config, manifest и raw objects были materialized на локальном диске. macOS `compressed,dataless` cloud placeholders сначала необходимо materialize; иначе файловый `read()` может блокироваться, несмотря на отсутствие сетевых запросов в коде.
 
 Файлы в `data/pilot/validation`:
 
 - `repository-review.csv` — все 15 package/repository mappings с GHSA source и PyPI registry cross-check;
 - `fix-mapping-review.csv` — 45 deterministic selected observations с project/classification/multi-branch coverage;
 - `omission-review.csv` — expected/collected GHSA IDs для каждого проекта;
+- `fix-omission-review.csv` — exhaustive upstream audit всех eligible observations для version-level fix-mapping recall;
+- `cross-ecosystem-review.csv` — отдельная 16-row заготовка для проверки GHSA candidates в cross-ecosystem conflicts;
+- `cross-ecosystem-review-sample.json` и `cross-ecosystem-quality.json` — scope, provenance и отдельный review quality этой заготовки;
+- `review-metadata.json` — independent reviewers, adjudication procedure и disagreement records;
 - `validation-sample.json` — seed, strata и scope;
-- `quality-report.json` — precision, coverage, reviewer types и enumeration recall.
+- `quality-report.json` — precision, coverage, reviewer types, enumeration recall и upstream fix-mapping recall.
+
+`cross-ecosystem-quality.json` оценивает отдельную заготовку conflict pairs и не включается в основной `ready_for_completion`. `confirmed_repository_url` не заменяет automatic resolution и сохраняется вместе с остальными review fields по `review_id`.
+
+Для локального редактирования используется `obs review` / `make review-*`: Textual workbench показывает evidence и source fields, фильтрует pending rows, проверяет обязательные поля и сохраняет CSV атомарно. Он не выполняет сетевые запросы, не выбирает labels и не заменяет independence/adjudication metadata.
 
 Поле `label` использует `correct`, `incorrect`, `uncertain`, `not_applicable`; конкретный `incorrect_*`/`incomplete_mapping` тип записывается в `error_type`. `reviewer_type` различает `human` и `agent`. Agent-assisted review является preliminary и не заменяет независимое человеческое подтверждение для финального research release.
 
-При повторном `validation-prepare` существующие review fields сохраняются по `review_id`, поэтому обновление metadata не должно стирать работу reviewer. Если изменился сам selection frame или наблюдения, требуется новая версия sample и проверка применимости старых labels.
+При повторном `validation-prepare` существующие review fields сохраняются по `review_id`, поэтому обновление metadata не должно стирать работу reviewer. Для upstream audit также сохраняются `upstream_fixed_versions` и `upstream_search_scope`. Если изменился сам selection frame или наблюдения, требуется новая версия sample и проверка применимости старых labels.
 
-`omission-review.csv` измеряет только GHSA advisory enumeration recall. Он не доказывает recall vulnerability-to-fix mappings: для последнего нужен отдельный exhaustive omission audit независимых upstream источников.
+`omission-review.csv` измеряет только GHSA advisory enumeration recall. Он не доказывает recall vulnerability-to-fix mappings.
+
+### Exhaustive upstream fix-omission audit
+
+`fix-omission-review.csv` содержит все eligible observations, а не только 45 строк precision sample. `candidate_upstream_urls` — отправные точки из repository URL и сохранённых GHSA/OSV references; они не являются автоматически проверенным evidence. Reviewer обязан проверить независимые upstream releases, tags, changelog, security advisories, issues или commits в пределах `observation_end`, не выполняя код исследуемого репозитория.
+
+Для каждой строки reviewer заполняет:
+
+- `upstream_fixed_versions` — полное множество fixed versions, подтверждённое независимым upstream audit; пустое множество допустимо только при документированном exhaustive search;
+- `upstream_search_scope` — проверенные источники и границы поиска;
+- `label`: `correct` только при точном совпадении collected/upstream sets, `incorrect` при расхождении версий или другой подтверждённой ошибке, `uncertain` при неполном аудите, `not_applicable` для записи вне целевой задачи. `incorrect_repository_mapping`, `incorrect_release_timestamp` и `incorrect_vulnerability_mapping` допускаются и при совпадающих version sets, поскольку это независимые от версий ошибки;
+- `error_type`, независимые `evidence_url`, `notes`, reviewer и timestamp.
+
+Для decided строк вычисляются version-level counts: TP — пересечение collected/upstream, FP — collected без upstream подтверждения, FN — upstream versions, пропущенные automated mapping. Recall равна `TP / (TP + FN)`, audit precision — `TP / (TP + FP)`. Scorer отклоняет labels, противоречащие этим множествам. Числовой recall публикуется только после resolved audit всех eligible observations; agent-only результат остаётся preliminary и не открывает completion gate.
+
+`review-metadata.json` содержит `independent_reviewers` с `reviewer_id` и `independent_from_implementation: true`, `adjudication_procedure`, `adjudication_complete` и список `disagreements`. Каждая disagreement record требует `review_id`, `adjudicator_id`, `resolution`, `evidence_url` и `adjudicated_at`. Пустой список допустим, если отсутствие disagreements подтверждено завершённой adjudication.
+
+`ready_for_completion` требует одновременно: resolved repository/fix samples, resolved exhaustive upstream audit, evidence-backed human labels, полный GHSA enumeration без missing IDs и complete review metadata. `not_applicable` является resolved label и исключается из precision denominator. Эти проверки не заменяют ответственность reviewers за достоверность evidence.
+
+### Limited readiness (`ready_with_limitations`)
+
+Не вся необходимая upstream информация существует или доступна. Поэтому `uncertain` может быть честным результатом human review, а не ошибкой, которую нужно искусственно устранить. Статус `ready_with_limitations` разрешён только когда:
+
+- все planned repository/fix/upstream rows имеют любой human label: `correct`, `incorrect`, `uncertain` или `not_applicable`;
+- reviewer ID, `reviewer_type=human`, evidence URL, notes и timestamp заполнены на каждой строке;
+- `upstream_search_scope` документирует фактический поиск и cutoff на каждой upstream row;
+- GHSA enumeration complete;
+- `review-metadata.json` complete, включая independence и завершённую adjudication;
+- labels не противоречат version sets или confirmed repository URLs.
+
+`uncertain` не блокирует `ready_with_limitations`, но остаётся блокером строгого `ready_for_completion`. Пустые labels, agent-only reviews, missing evidence/search scope и incomplete metadata блокируют оба статуса.
+
+Limited status означает только **exploratory analysis** с sensitivity analysis по quality/missingness. Он не разрешает confirmatory claims и не означает, что recall известен. Version-level recall остаётся `null`, пока exhaustive upstream audit не завершён. `not_applicable` по-прежнему требует документированной причины и не используется для удаления неудобных строк. Precision сообщается только among decided rows.
 
 ## Метрики качества
 

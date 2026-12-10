@@ -87,7 +87,9 @@ H3 не является обязательной частью основног�
 - полный ranked frame и selection metadata сохраняются в `data/processed/pilot-sampling-frame.json`;
 - выбранный список фиксируется в `configs/pypi-pilot-projects.csv`.
 
-Автоматический mapping из GHSA остаётся `needs_validation`. Пилот не является случайной выборкой всех PyPI projects: генерализация ограничена определённой выше популяцией package/repository pairs с reviewed GHSA advisories.
+Affected package и source repository определяются отдельно. GHSA `source_code_location` является только candidate/provenance, особенно для multi-package advisories. `RepositoryResolver` сравнивает его с PyPI metadata: `match` и `unknown` оставляют кандидата как `needs_validation`; при `registry_disagreement` и `ambiguous_repository_mapping` resolved repository отсутствует, Git collection и maintenance windows исключаются, а remediation observations сохраняются. Registry candidate сам по себе не является human verification. `scripts/check_cross_ecosystem_advisories.py` применяет тот же resolver к каждому PyPI-пакету во всех cross-ecosystem advisories из saved sampling frame; withdrawn records сохраняются в report, но исключаются из assessment counts. Для conflict pairs `scripts/prepare_cross_ecosystem_review.py` формирует отдельный human review workbook с `confirmed_repository_url` и сохранением labels при regeneration.
+
+Пилот не является случайной выборкой всех PyPI projects: генерализация ограничена определённой выше популяцией package/repository pairs с reviewed GHSA advisories.
 
 Тридцать–пятьдесят проектов рассматриваются как exploratory sample, а не основание для сложного ML.
 
@@ -206,6 +208,8 @@ ML не требуется. Если позднее возникнет пред�
 ## Валидация
 
 RQ1 требует отдельной ручной проверки. См. [validation protocol](validation-protocol.md). Без оценки качества mappings статистические связи могут отражать ошибки инструмента.
+
+Допускаются два исхода validation: строгий `ready_for_completion` с resolved mappings и известной recall и `ready_with_limitations` с полным human review, но документированными `uncertain`/missingness. Limited readiness не является завершением strict validation и допускает только exploratory analysis с sensitivity analysis; confirmatory claims запрещены. `uncertain` не заменяется на `not_applicable` ради прохождения gate.
 
 ## Воспроизводимость
 

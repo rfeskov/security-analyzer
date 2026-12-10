@@ -1,0 +1,12 @@
+{
+  "alembic_revision": "c41f0e28a9d2",
+  "application_version": "0.1.0",
+  "backup_bytes": 86016,
+  "backup_sha256": "e07093c1b4ddafc3788c23af5b2941b9dac9303ba1c587b298a1d3da3db77974",
+  "completed_at": "2026-12-10T08:06:20.195813+00:00",
+  "database_filename": "saas.sqlite",
+  "foreign_key_check": "ok",
+  "integrity_check": "ok",
+  "schema_version": "saas-sqlite-backup-v1",
+  "snapshot_at": "2026-12-10T08:06:20.191671+00:00"
+}

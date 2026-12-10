@@ -55,6 +55,17 @@
 - Реальный HTTP container acceptance завершён с overall PASS: normal A/B, isolation с неизменной записью B, A limit 2 и B success при count 3. Evidence: `docs/saas-acceptance-results.md`, `artifacts/saas/`.
 - Design и инструкции: `docs/saas-design.md`, `docs/saas-plan.md`, `README.md`. Это локальный Practical Works 5–6 prototype, не production `public_jobs`. Все шесть SaaS milestones завершены; source и evidence опубликованы в `https://github.com/rfeskov/security-analyzer`.
 
+### Practical Works 7–8 — backup/recovery завершены
+
+- Добавлены administrative CLI `obs saas-backup` и `obs saas-restore`: SQLite online backup, integrity/foreign-key checks, atomic files, SHA-256 manifest и явный `--replace` для restore.
+- `scripts/saas_backup_recovery.py` воспроизводит полный dedicated Docker experiment в Compose project `cc-pw78`, не затрагивая PW5–6 volume.
+- Фактический run: 5 original records → backup → 7 records → clean-volume failure → empty list и 7×`404` → restore → точное совпадение 5 originals → новый write/read.
+- Latest verified run: snapshot `2026-12-07T17:59:38.621171+00:00`; failure start `2026-12-07T17:59:39.185885+00:00`; recovery verified `2026-12-07T17:59:46.932164+00:00`.
+- Recovery time **7.746 s** при RTO 300 s — met; potential data loss window **0.565 s** при RPO 300 s — met. Фактически потеряны 2 post-backup records.
+- Backup хранится на host вне working volume; SHA-256 `5bb947353d42b87928b34758feed1b99d89b6bd2bb34f724b7f0c1423820b81b`.
+- Combined report без PDF: `docs/saas-backup-recovery-report.md`. Пять screenshots и raw API/Docker evidence: `artifacts/saas78/`. `make saas78-panels` воспроизводит HTML и Playwright PNGs из текущего evidence; December 3 timings сохранены в report verification history.
+- Offline tests `tests/saas/test_backup.py` проверяют round-trip, empty destination, overwrite protection и corruption rejection.
+
 ### Метрики и отчёты
 
 - HHI, Top-1, Top-5, active contributors и contributors-to-50%.
@@ -138,16 +149,27 @@
 - Plone содержит 78/117 observations; только один fix-after-publication event. Пилот не поддерживает содержательную Cox/AFT модель и не используется для confirmatory claims.
 - Покрытие и ограничения: `docs/pilot-findings.md`, `data/pilot/reports/coverage-summary.json`, `data/pilot/reports/independent-window-check.json`.
 
-### Manual validation — приостановлено на независимой проверке
+### Manual validation — в работе
 
 - Подготовлены review workbooks для 15 repository mappings, 45 remediation observations и 15 omission audits.
-- Реализованы deterministic balanced selection, сохранение labels по `review_id`, precision/coverage scoring и явно ограниченный GHSA enumeration recall.
-- Preliminary agent review repository mappings: 13 `correct`, 1 `incorrect` (Paramiko → russh), 1 `uncertain` (SlixMPP fork); это не независимое человеческое подтверждение.
+- Реализован exhaustive `fix-omission-review.csv` для всех eligible observations: reviewer вводит полное upstream fixed-version set и search scope, а scorer вычисляет version-level TP/FP/FN и recall. `review-metadata.json` фиксирует independent reviewers и adjudication; agent-only или неполный audit не даёт `ready_for_completion`.
+- Synthetic offline E2E в `tests/integration/test_fix_mapping_review.py` выполняет реальные `prepare → label → regenerate → score` вызовы: 4 eligible observations, 3 confirmed fixed versions, `recall=1.0`, filtered aggregator URLs, сохранение labels и оба completion outcomes. Fixture не является реальным pilot evidence.
+- Реализованы deterministic balanced selection, сохранение labels и upstream review fields по `review_id`, precision/coverage scoring и явно ограниченный GHSA enumeration recall.
+- Начальный agent review repository mappings был preliminary; после human review 14 `correct`, 1 `incorrect` (Paramiko → russh), 0 `uncertain`. Это не означает, что остальные mappings не требуют независимого подтверждения.
 - Paramiko maintenance metrics из `warp-tech/russh` нельзя интерпретировать как метрики Paramiko; соответствующий mapping требует исправления/исключения.
-- 40/45 fix-mapping rows source-consistent; 5 unfixed rows остаются `uncertain`, а не удаляются и не считаются подтверждённо неисправленными.
+- `RepositoryResolver` отделяет affected package от repository resolution. Для реальной Paramiko записи он возвращает `registry_disagreement`, `resolved_repository_url=null`, `git_collection_allowed=false`; `paramiko/paramiko` сохранён как registry candidate, а не как human-verified override. Evidence: `data/reports/paramiko-repository-resolution.json`.
+- Изолированный live Paramiko-only snapshot `20261208T092029-36934e56e708`: 1 advisory и 1 fixed release candidate собраны, Git collection пропущен. Paramiko 3.4.0 имеет `fix_after_publication` с delta 801 s, но 0 windows и 0 commits; exclusion `ambiguous_repository_mapping`. Validation: 0 errors, 3 warnings. Legacy 15-project snapshot с russh-derived metrics не перезаписан и не должен использоваться для выводов о Paramiko.
+- Cross-ecosystem batch по 3313 saved GHSA advisories: 358 multi-package и 87 cross-ecosystem advisories. Для 42 PyPI packages получилось 91 unique advisory/package pair; после исключения 1 withdrawn — 46 `match`, 16 `registry_disagreement`, 28 `unknown`. 16 conflict pairs относятся к 15 advisories, включая Paramiko. Offline replay из 42 saved registry responses byte-identical; report `data/reports/cross-ecosystem-repository-resolutions.json`. Это automatic assessments, не human labels.
+- Для этих 16 conflict pairs создана `data/pilot/validation/cross-ecosystem-review.csv` с raw provenance, evidence leads и `confirmed_repository_url`. `make cross-review-prepare` сохраняет labels при regeneration; `make cross-review-score` создаёт отдельный quality report, не меняя основной manual_validation gate.
+- Добавлен локальный Textual review workbench `obs review` и команды `make review-repository`, `review-fix`, `review-omissions`, `review-cross`: pending filters, evidence display с приоритетом human-readable upstream links, required-field checks, drafts и atomic CSV writes без сети.
+- Scoring schema v3 поддерживает `ready_with_limitations`: все planned rows имеют human labels, evidence/search scope и complete metadata, включая документированные `uncertain`. Это разрешает только exploratory analysis с sensitivity analysis; strict `ready_for_completion` остаётся `false` при `uncertain`, а recall без exhaustive upstream audit остаётся `null`. Textual Pilot проверен на всех четырёх real workbooks; labels и independence остаются ответственностью reviewer.
+- Human fix-mapping review: 39 `correct`, 6 `incorrect`, 0 `uncertain`, precision among decided rows 0.8667. Scorer разрешает `incorrect_repository_mapping` и другие независимые ошибки при совпадающих version sets.
+- Human upstream audit: 117/117 reviewed; 52 `correct`, 58 `incorrect`, 7 `uncertain`; TP=155, FP=40, FN=67. `fixed_release_time_unknown` и `uncertain` не заменяются предположениями.
 - Corrected GHSA omission audit: 101 expected, 0 missing; 17 unexpected IDs сохранены для последующего provenance review.
-- Workflow и ограничения: `docs/validation-protocol.md`; отчёты: `docs/validation-report.md`, `data/pilot/validation/quality-report.json`.
-- Milestone не завершён: требуются независимое человеческое подтверждение, adjudication SlixMPP fork/Paramiko mapping и exhaustive upstream fix omission audit. Agent review не считается таким подтверждением; fix-mapping recall остаётся `null`.
+- Workflow и ограничения: `docs/validation-protocol.md`; пошаговый `docs/human-review-guide.md`; отчёты: `docs/validation-report.md`, `data/pilot/validation/quality-report.json`.
+- Online registry refresh `make validation-prepare` был остановлен пользователем через 666.8 s и не завершён; новые PyPI responses не собирались. Для воспроизведения добавлен `make validation-prepare-offline`, который использует только saved manifest/raw metadata и проверяет URL, safe filename и SHA-256.
+- Materialization saved snapshots завершена: в `data/raw`, `data/pilot/raw` и `data/pilot/validation/raw` не осталось `dataless` entries. Реальные `make validation-prepare-offline` и `make validation-score` успешно создали 117 upstream audit rows; `make reproduce` завершил Django build/validate/report с 0 errors и 3 warnings. Существующие agent labels сохранены: repository 13/1/1 correct/incorrect/uncertain и fix mappings 40/0/5.
+- Milestone не завершён: strict completion блокируют 7 `uncertain` upstream rows, limited readiness блокирует только незаполненный `review-metadata.json`. Agent review не считается таким подтверждением; fix-mapping recall остаётся `null`.
 
 ## Автоматическая проверка
 
@@ -155,9 +177,11 @@
 
 ```text
 make lint: Ruff, format check и mypy — успешно
-make test: 112 offline tests — успешно
+make test: 140 offline tests — успешно
+make validation-prepare-offline + make validation-score: 117 upstream rows — успешно, completion=false ожидаемо
+make reproduce: Django build/validate/report — успешно, 0 errors и 3 warnings
 make e2e: 4 tests — успешно
-Coverage: 89%
+Coverage: 87%
 Wheel: собран, CLI и Alembic migrations включены
 ```
 
@@ -333,6 +357,6 @@ warnings:       3
 
 ## Следующий этап
 
-`dependency_graph` завершён: deps.dev resolved graph, provenance, shortest vulnerable paths и offline replay проверены на synthetic и реальном Django snapshot. Следующий незавершённый milestone — `manual_validation`; он остаётся `pending` до независимого human review, fork/mapping adjudication и fix omission audit. Confirmatory analysis запрещён. `release_engineering` приостановлен: отсутствует genuine remote CI run, а graph/SaaS-enabled source требует нового container rebuild/smoke/scans. Production gates не обходятся. Пилотные выводы: `docs/pilot-findings.md`.
+`dependency_graph` завершён: deps.dev resolved graph, provenance, shortest vulnerable paths и offline replay проверены на synthetic и реальном Django snapshot. Следующий незавершённый milestone — `manual_validation`; он `in_progress`, а независимое human review, fork/mapping adjudication и fix omission audit остаются обязательными. Confirmatory analysis запрещён. `release_engineering` приостановлен: отсутствует genuine remote CI run, а graph/SaaS-enabled source требует нового container rebuild/smoke/scans. Production gates не обходятся. Пилотные выводы: `docs/pilot-findings.md`.
 
 Пилотная выборка остаётся независимым core-направлением. Перед массовым сбором необходимо сформировать sampling frame по протоколу, расширить pilot CSV, измерить coverage и проверить ambiguous mappings. Статусы всех направлений отслеживаются через `make progress` и `roadmap.yaml`.

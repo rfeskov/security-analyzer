@@ -2,10 +2,13 @@
 
 ## Текущий статус
 
-- **Этап 0:** черновой протокол подготовлен; sampling и полный sample size ещё требуют пилота.
+- **Этап 0:** research protocol и deterministic pilot sampling зафиксированы; пилот ограничивает дальнейший sample size и применимость статистических моделей.
 - **Этап 1:** выполнен и проверен командами `make setup`, `make lint`, `make test`.
 - **Этап 2:** конвейер и реальный Django snapshot реализованы; offline reproduction и независимый пересчёт HHI пройдены. Repository mappings и ручная исследовательская разметка остаются открытой validation-задачей.
-- **Этапы 3–6:** не начаты.
+- **Этап 3:** пилот из 15 проектов завершён; coverage, missingness, exclusions и ограничения выборки измерены.
+- **Этап 4:** resolved deps.dev graph, graph metrics и shortest vulnerable paths завершены. Lockfile parser, OSV-Scanner и интеграция graph в общий dataset остаются отдельной незавершённой работой.
+- **Этап 5:** `manual_validation` находится `in_progress`; statistical models и robustness reports не начаты и заблокированы до завершения validation. `ready_with_limitations` допускает exploratory analysis с sensitivity analysis после полного human review и complete metadata, но не заменяет strict completion.
+- **Этап 6:** не начат.
 
 Фактические результаты и ограничения: [current-status.md](current-status.md). Web/TUI и публичный хостинг планируются отдельно по [interface-plan.md](interface-plan.md); production acceptance и verification records — по [production-readiness.md](production-readiness.md); актуальные статусы всех направлений — в `roadmap.yaml`.
 

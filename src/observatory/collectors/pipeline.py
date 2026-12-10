@@ -12,6 +12,7 @@ from observatory.collectors.osv import collect_osv
 from observatory.config import LoadedConfig
 from observatory.normalization.advisories import fixed_versions
 from observatory.normalization.packages import normalize_purl
+from observatory.normalization.repositories import requires_repository_adjudication
 from observatory.storage.raw import RawStore
 
 
@@ -20,6 +21,7 @@ class CollectionSummary:
     run_id: str
     advisories: int
     releases: int
+    repository_exclusions: int = 0
 
 
 def collect_study(config: LoadedConfig, resume: bool = False) -> CollectionSummary:
@@ -27,6 +29,7 @@ def collect_study(config: LoadedConfig, resume: bool = False) -> CollectionSumma
     settings = config.data.collection
     advisory_count = 0
     release_count = 0
+    repository_exclusions = 0
     with HttpClient(
         timeout_seconds=settings.timeout_seconds,
         retry_attempts=settings.retry_attempts,
@@ -61,6 +64,11 @@ def collect_study(config: LoadedConfig, resume: bool = False) -> CollectionSumma
                 for version in sorted(versions):
                     collect_release(client, store, normalized_project, version)
                     release_count += 1
+            if "git" in settings.sources and requires_repository_adjudication(
+                normalized_project.mapping_status
+            ):
+                repository_exclusions += 1
+                continue
             if "git" in settings.sources:
                 publications = [
                     value
@@ -80,4 +88,9 @@ def collect_study(config: LoadedConfig, resume: bool = False) -> CollectionSumma
                     earliest - timedelta(days=max_window),
                     config.data.observation.end_exclusive,
                 )
-    return CollectionSummary(store.run_id, advisory_count, release_count)
+    return CollectionSummary(
+        store.run_id,
+        advisory_count,
+        release_count,
+        repository_exclusions,
+    )

@@ -1,0 +1,59 @@
+version: 1
+project: opensource-security-observatory-saas-pw7-8
+next_milestone: null
+
+milestones:
+  - id: saas_backup_tooling
+    title: Consistent SQLite backup/restore CLI and offline tests
+    status: done
+    depends_on: []
+    evidence:
+      - src/observatory/saas/backup.py
+      - src/observatory/cli.py
+      - tests/saas/test_backup.py
+    runtime_evidence: []
+
+  - id: saas_backup_dataset
+    title: Five-record backup and seven-record pre-failure dataset
+    status: done
+    depends_on: [saas_backup_tooling]
+    evidence:
+      - scripts/saas_backup_recovery.py
+      - src/observatory/saas/backup.py
+      - README.md
+    runtime_evidence:
+      - artifacts/saas78/backup/backup-manifest.json
+      - artifacts/saas78/records-before-backup.json
+      - artifacts/saas78/records-before-failure.json
+
+  - id: saas_failure_restore
+    title: Clean-volume failure, restore, exact verification and new write
+    status: done
+    depends_on: [saas_backup_dataset]
+    evidence:
+      - scripts/saas_backup_recovery.py
+      - src/observatory/saas/backup.py
+      - tests/saas/test_backup.py
+    runtime_evidence:
+      - artifacts/saas78/records-after-failure.json
+      - artifacts/saas78/records-after-restore.json
+      - artifacts/saas78/records-after-write.json
+      - artifacts/saas78/recovery-results.json
+
+  - id: saas78_report
+    title: Combined PW7–8 Markdown report, screenshots and instructions
+    status: done
+    depends_on: [saas_failure_restore]
+    evidence:
+      - docs/saas-backup-recovery-report.md
+      - docs/saas-backup-recovery-plan.md
+      - scripts/saas_backup_recovery.py
+      - scripts/saas78_panels.py
+      - tests/saas/test_panels.py
+      - README.md
+    runtime_evidence:
+      - artifacts/saas78/screenshots/S1.png
+      - artifacts/saas78/screenshots/S2.png
+      - artifacts/saas78/screenshots/S3.png
+      - artifacts/saas78/screenshots/S4.png
+      - artifacts/saas78/screenshots/S5.png

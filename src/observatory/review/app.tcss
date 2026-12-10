@@ -1,0 +1,90 @@
+Screen {
+  background: $background;
+  color: $text;
+}
+
+#toolbar {
+  height: 3;
+  padding: 0 1;
+  background: $panel;
+}
+
+#reviewer-id {
+  width: 24;
+}
+
+#filter {
+  width: 28;
+}
+
+#search {
+  width: 1fr;
+}
+
+#main {
+  height: 1fr;
+}
+
+#navigator {
+  width: 42%;
+  max-width: 70;
+  border-right: solid $primary-darken-2;
+}
+
+#progress {
+  height: 2;
+  padding: 0 1;
+  color: $text-muted;
+}
+
+#rows {
+  height: 1fr;
+  min-height: 10;
+}
+
+#editor {
+  width: 1fr;
+  padding: 0 1;
+}
+
+.panel {
+  height: auto;
+  padding: 1;
+  margin-bottom: 1;
+  border: round $primary;
+}
+
+.section-title {
+  height: 2;
+  text-style: bold;
+  color: $accent;
+}
+
+#label {
+  height: 3;
+  margin-bottom: 1;
+}
+
+#error-type, #evidence-url, #extra-upstream_fixed_versions, #extra-upstream_search_scope, #extra-confirmed_repository_url {
+  margin-bottom: 1;
+}
+
+#notes {
+  height: 7;
+  min-height: 5;
+  margin-bottom: 1;
+}
+
+#actions {
+  height: 3;
+}
+
+#actions Button {
+  margin-right: 1;
+}
+
+#message {
+  height: 2;
+  padding: 0 1;
+  color: $text-muted;
+}
